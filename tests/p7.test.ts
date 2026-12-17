@@ -441,3 +441,19 @@ test("emoji groups are explicit on classic markers", async () => {
   assert.ok(items.some((item) => item.marker === "[大笑]" && "classic" in item));
   assert.ok(items.some((item) => item.marker === "[多多大笑]" && !("classic" in item)));
 });
+
+test("short invitations follow only approved anonymous hops", async () => {
+  const text = "https://163cn.tv/a";
+  const link = "https://st.music.163.com/listen-together/share/?roomId=r&inviterId=7";
+  for (const target of [link, text, "http://163cn.tv/b", "https://evil.example/x"]) {
+    const h = await harness(({ options }) => {
+      assert.equal(options.redirect, "manual");
+      assert.equal(options.credentials, "omit");
+      return new Response(null, { status: 302, headers: { location: target } });
+    });
+    const result = h.plugin.cloudy.together.parse({ text });
+    if (target === link) assert.deepEqual(await result, { room: "r", inviter: "7" });
+    else await assert.rejects(result, { code: "unavailable" });
+    assert.equal(h.calls.length, target === text ? 3 : 1);
+  }
+});

@@ -94,25 +94,46 @@ function songList(value: unknown): string[] {
     .filter(Boolean);
 }
 
-function parseLink(text: string) {
-  for (const [candidate] of text.matchAll(/https?:\/\/[^\s"'<>]+/g)) {
-    let url: URL;
-    try {
-      url = new URL(candidate);
-    } catch {
-      continue;
+async function parseLink(text: string, call: CallContext) {
+  const invalid = () => fail("unavailable", "Invalid NetEase invitation");
+  const candidate = text.match(/https?:\/\/[^\s"'<>]+/)?.[0];
+  if (!candidate) throw invalid();
+  let url: URL;
+  try {
+    url = new URL(candidate);
+  } catch {
+    throw invalid();
+  }
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, 10000);
+  call.signal.addEventListener("abort", abort);
+  try {
+    for (let hops = 0; ; hops++) {
+      if (url.protocol !== "https:" || url.username || url.password || url.port) throw invalid();
+      if (url.hostname === shareHost) break;
+      if (url.hostname !== "163cn.tv" || !/^\/[\w-]+\/?$/.test(url.pathname) || hops >= 3)
+        throw invalid();
+      const response = await fetch(url.href, {
+        credentials: "omit",
+        redirect: "manual",
+        signal: controller.signal,
+      });
+      const next = response.headers.get("location");
+      if (![301, 302, 303, 307, 308].includes(response.status) || !next) throw invalid();
+      url = new URL(next, url);
     }
-    if (url.protocol !== "https:" || url.host !== shareHost || url.username || url.password)
-      continue;
-    if (url.pathname.includes("/multishare")) throw fail("multiRoom", "NetEase multiplayer room");
-    if (url.pathname !== "/listen-together/share/" && url.pathname !== "/listen-together/share")
-      continue;
+    if (/^\/listen-together\/multishare\/?$/.test(url.pathname))
+      throw fail("multiRoom", "NetEase multiplayer room");
+    if (!/^\/listen-together\/share\/?$/.test(url.pathname)) throw invalid();
     return {
       room: roomID(url.searchParams.get("roomId") ?? ""),
       inviter: id(url.searchParams.get("inviterId")),
     };
+  } finally {
+    clearTimeout(timer);
+    call.signal.removeEventListener("abort", abort);
   }
-  throw fail("unavailable", "Invalid NetEase invitation");
 }
 
 export const together = {
@@ -138,7 +159,7 @@ export const together = {
     });
   },
   parse(args: { text: string }) {
-    return withCall(args, () => parseLink(args.text), false);
+    return withCall(args, (call) => parseLink(args.text, call), false);
   },
   link(args: RoomArgs & { inviter: string; song?: string }) {
     return withCall(

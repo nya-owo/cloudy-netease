@@ -516,6 +516,7 @@ test("manifest loads a portable entry with only required network permissions", a
   assert.match(manifest.minAppVersion, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
   assert.deepEqual(manifest.permissions.network, [
     "music.163.com",
+    "163cn.tv",
     "interfacepc.music.163.com",
     "clientlog3.music.163.com",
     "ac.dun.163yun.com",

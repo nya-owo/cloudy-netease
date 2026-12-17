@@ -72,6 +72,7 @@ test("bundle is standalone, preserves exports, metadata, locales and permissions
   }
   assert.deepEqual(manifest.permissions.network, [
     "music.163.com",
+    "163cn.tv",
     "interfacepc.music.163.com",
     "clientlog3.music.163.com",
     "ac.dun.163yun.com",
