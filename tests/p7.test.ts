@@ -457,3 +457,33 @@ test("short invitations follow only approved anonymous hops", async () => {
     assert.equal(h.calls.length, target === text ? 3 : 1);
   }
 });
+
+test("a lost publish response triggers one cloud read and no second publish", async () => {
+  for (const found of [true, false]) {
+    const h = await harness(
+      ({ path }) => {
+        switch (path) {
+          case "/api/cloud/upload/check":
+            return { songId: "0", needUpload: false };
+          case "/api/nos/token/alloc":
+            return { result: { resourceId: big } };
+          case "/api/upload/cloud/info/v2":
+            return { songId: big };
+          case "/api/cloud/pub/v2":
+            throw Error("lost response");
+          case "/api/v1/cloud/get":
+            return { data: [{ songId: found ? big : "8" }] };
+        }
+      },
+      {
+        signedIn: true,
+        upload: { info: async () => fileInfo, post: async () => assert.fail("unexpected post") },
+      },
+    );
+    const result = h.plugin.cloudy.cloud.upload(file);
+    if (found) assert.equal(await result, big);
+    else await assert.rejects(result, { code: "publishPending" });
+    assert.equal(h.calls.filter((c) => c.path === "/api/cloud/pub/v2").length, 1);
+    assert.equal(h.calls.at(-1)?.path, "/api/v1/cloud/get");
+  }
+});

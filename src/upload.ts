@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Cloudy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { eapi, request } from "./api.js";
+import { eapi, request, web } from "./api.js";
 import { type CallContext, serviceStatus, wait, withCall } from "./call.js";
 import { fail, id } from "./utils.js";
 import type { Failure } from "./utils.js";
@@ -152,7 +152,26 @@ export function upload(args: {
         await wait(5000, call);
       }
     }
-    await eapi("/api/cloud/pub/v2", { songid: song }, [200, 201], call);
+    try {
+      await eapi("/api/cloud/pub/v2", { songid: song }, [200, 201], call);
+    } catch (error) {
+      call.assertCurrent();
+      const e = error as Failure;
+      if (
+        e.code === "cloudFull" ||
+        (e.serviceCode !== undefined && e.serviceCode !== 408 && e.serviceCode < 500)
+      )
+        throw error;
+      // A lost reply may still have published the song. Only read back, never publish twice.
+      const page = await web<{ data?: { songId: string }[] }>(
+        "/api/v1/cloud/get",
+        { limit: 200, offset: 0 },
+        "GET",
+        { call },
+      ).catch(() => undefined);
+      if (!page?.data?.some((item) => String(item.songId) === song))
+        throw fail("publishPending", "发布结果待确认，请先查看云盘");
+    }
     return song;
   });
 }

@@ -57,7 +57,7 @@ export async function web<T = object>(
   path: string,
   data: Params = {},
   method = "GET",
-  options: { cookie?: string; generation?: number; timeout?: number } = {},
+  options: { cookie?: string; generation?: number; timeout?: number; call?: CallContext } = {},
 ) {
   const params = new URLSearchParams(Object.entries(data).map(([k, v]) => [k, String(v)]));
   const query = params.toString();
@@ -68,13 +68,14 @@ export async function web<T = object>(
       headers: {
         "User-Agent": UA,
         Referer: `${SITE}/`,
-        Cookie: options.cookie ?? cookieHeader(),
+        Cookie: options.cookie ?? cookieHeader(options.call?.cookies),
         ...(method === "POST" ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
       },
       ...(method === "POST" ? { body: query } : {}),
     },
     options.generation ?? session.epoch,
     options.timeout,
+    options.call,
   );
   return check(result, path);
 }
