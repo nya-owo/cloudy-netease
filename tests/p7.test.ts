@@ -64,6 +64,7 @@ test("message history preserves embedded int64 IDs and only claims usable covera
   assert.equal(first.items[0].media?.coverUrl, "https://p1.music.126.net/song.jpg");
   assert.equal(first.items[1].sticker?.id, big);
   assert.equal(first.items[1].id, "");
+  assert.ok(first.items.every((item) => !("echoText" in item)));
   const second = await messages.history({ user: big, before: 30 });
   assert.equal(second.items[1].key, first.items[1].key);
   assert.equal(second.exhausted, false);
@@ -423,4 +424,13 @@ test("cloud cancellation while the host is streaming prevents info and publicati
   transfer.resolve({ status: 200 });
   await rejected;
   assert.equal(h.calls.length, 3);
+});
+
+test("only plain history echoes the original send body", async () => {
+  const msgs = [{ type: 6, msg: "  hello " }, { type: 99, msg: "hello" }, { title: "hello" }];
+  const h = await harness(() => ({ msgs: msgs.map((msg) => ({ msg, time: 10 })) }), {
+    signedIn: true,
+  });
+  const page = await h.plugin.cloudy.messages.history({ user: big });
+  assert.deepEqual(page.items.map((m) => m.echoText), ["  hello ", undefined, undefined]);
 });

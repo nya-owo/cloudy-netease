@@ -125,6 +125,15 @@ function content(raw: unknown, outer?: Fields) {
   }
   const pic = envelope(payload);
   if (pic) return { text: "[表情]", sticker: pic };
+  const kind = payload.msgType ?? outer?.msgType ?? 0;
+  if (
+    text &&
+    typeof payload.msg === "string" &&
+    String(kind) === "0" &&
+    (payload.type == null || ["1", "6"].includes(String(payload.type))) &&
+    !payload.resource
+  )
+    return { text, echoText: payload.msg };
   text ||= display(payload.title, 4000, false);
   return { text: text || "暂不支持的消息类型" };
 }
@@ -217,6 +226,7 @@ export const messages = {
           from: userInfo(row.fromUser ?? missingUser),
           to: userInfo(row.toUser ?? missingUser),
           text: decoded.text,
+          ...(decoded.echoText && { echoText: decoded.echoText }),
           ...(decoded.media && { media: decoded.media }),
           ...(decoded.sticker && { sticker: decoded.sticker }),
         };

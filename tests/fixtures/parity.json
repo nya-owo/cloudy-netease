@@ -3313,7 +3313,8 @@
             "id": "7",
             "name": "Me"
           },
-          "text": "hello"
+          "text": "hello",
+          "echoText": "hello"
         }
       ],
       "more": false,
