@@ -283,3 +283,21 @@ test("Wiki rich facts replace basic facts and reject bpm above 240", async () =>
   assert.equal(w.features.instrumental, false);
   assert.deepEqual(w.features.languages, ["国语"]);
 });
+
+test("stream avoids corrupt NetEase mirrors without changing the signed path", async () => {
+  const hosts = [701, 804, 802, 803, 702, 801].map((n) => "m" + n + ".music.126.net");
+  const path = "/a%2Fb?x=%2f&v=+";
+  const md5 = "FE37CCCD207D9C8803AF6E5B823B02CA";
+  const h = await harness(() => ({ data: [{ url: "https://" + hosts[0] + path, md5 }] }));
+  for (const n of [0, 1, 2, 6]) {
+    const st = await h.plugin.stream({ id: "1", avoid: hosts.slice(0, n) });
+    assert.equal(st.md5, md5.toLowerCase());
+    assert.equal(st.url, "https://" + (hosts[n] ?? hosts[0]) + path);
+  }
+  const other = await harness(() => ({
+    data: [{ url: "https://other.example/song", md5: "bad" }],
+  }));
+  const st = await other.plugin.stream({ id: "1", avoid: ["other.example"] });
+  assert.equal(st.md5, undefined);
+  assert.equal(st.url, "https://other.example/song");
+});

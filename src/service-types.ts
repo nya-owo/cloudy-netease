@@ -139,6 +139,7 @@ export interface ServiceLyrics {
   ytlrc?: { lyric?: string };
 }
 export interface ServiceStream {
+  md5?: string;
   code?: number;
   id: ID;
   url?: string;
