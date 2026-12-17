@@ -19,6 +19,7 @@ export interface Failure extends Error {
   // song: asking again, later, may do.
   transient?: boolean;
   serviceCode?: number;
+  serviceMessage?: string;
 }
 
 // signalOf is the AbortSignal Cloudy puts on a call's argument, hidden from
@@ -51,10 +52,25 @@ export function check<T extends ApiStatus>(data: T, path: string, allowed = [200
         }),
         refusals.has(code),
       ),
-      { serviceCode: code },
+      { serviceCode: code, serviceMessage: String(data?.message || data?.msg || "").trim() },
     );
   }
   return data;
+}
+
+// refused rethrows a refusal NetEase explained, as "refused" with its words
+// for the listener: a comment's whole, anything else only a short sentence.
+export function refused(error: unknown, whole = false): never {
+  const e = error as Failure;
+  const message = e?.serviceMessage || "";
+  if (
+    !e?.code &&
+    !e?.transient &&
+    message &&
+    (whole || ([...message].length <= 40 && !/[{}<>]/.test(message)))
+  )
+    throw fail("refused", message);
+  throw error;
 }
 
 export function transient(error: unknown) {

@@ -253,7 +253,7 @@ async function address(audio: string, level: string) {
   // asking again; anything else, the account may not play it.
   if (item?.freeTrialInfo != null) throw fail("unavailable", "");
   if (!item?.url?.trim()) {
-    if (item?.code === 404) throw fail("unavailable", tr("This song has no copyright"));
+    if (item?.code === 404) throw fail("noCopyright", tr("This song has no copyright"));
     if ([0, 200].includes(item?.code || 0)) throw fail("noStream", "");
     throw fail("unavailable", "");
   }

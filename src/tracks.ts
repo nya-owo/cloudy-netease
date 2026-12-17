@@ -24,7 +24,11 @@ export async function details(ids: ID[], partial = false) {
     if (generation !== session.epoch) throw new Error(tr("The account changed. Reload this page."));
     const privileges = new Map((result.privileges || []).map((p) => [String(p.id), p]));
     const tracks = new Map(
-      (result.songs || []).map((t) => [String(t.id), toTrack(t, privileges.get(String(t.id)))]),
+      (result.songs || []).map((t) => {
+        const p = privileges.get(String(t.id));
+        // Without its privilege a song's access went unchecked.
+        return [String(t.id), { ...toTrack(t, p), availabilityUnknown: p ? undefined : true }];
+      }),
     );
     for (const n of batch) if (tracks.has(n)) out.push(tracks.get(n)!);
   }

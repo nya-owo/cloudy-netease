@@ -50,6 +50,10 @@ export interface Track {
   duration: number;
   url: string;
   unavailable?: boolean;
+  // No license at all, as against what membership withholds.
+  takenDown?: boolean;
+  // Details could not check access: Cloudy keeps what it knew.
+  availabilityUnknown?: boolean;
   showId?: string;
   description?: string;
   published?: string;

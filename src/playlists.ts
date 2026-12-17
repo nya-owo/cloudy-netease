@@ -8,7 +8,7 @@ import type { Privilege, ServicePlaylist } from "./service-types.js";
 import { requireAccount, session } from "./session.js";
 import { details } from "./tracks.js";
 import type { ByID, ID, Named, Toggle, TrackIDs } from "./types.js";
-import { check, fail, id, offsetOf, signalOf, tr } from "./utils.js";
+import { check, fail, id, offsetOf, refused, signalOf, tr } from "./utils.js";
 
 export async function userPlaylists(uid: string) {
   const generation = session.epoch;
@@ -173,7 +173,9 @@ async function likeSong({ id: song, on }: Toggle) {
   requireAccount();
   if (trackIdentity(song).program) return likeEpisode({ id: song, on });
   // Song hearts use the browser's authenticated WEAPI contract, including JSON types.
-  await weapi("/api/song/like", { trackId: id(song), like: String(on), time: "3" });
+  await weapi("/api/song/like", { trackId: id(song), like: String(on), time: "3" }).catch((e) =>
+    refused(e),
+  );
   session.likesRevision++;
   session.likedCache = null;
   session.likedPending = null;
