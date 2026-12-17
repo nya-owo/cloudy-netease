@@ -3,6 +3,7 @@
 How to write a source plugin for Cloudy 1.5.5 and later. This copy is kept
 in step with `docs/plugins.md` in Cloudy; the paths below are Cloudy's.
 This repository is the official plugin, and a working example of all of it.
+中文版：[plugins.zh-CN.md](plugins.zh-CN.md)。
 
 Cloudy plays music from sources. Its own files are one (`local`), kept by
 Cloudy itself; every other source is a plugin. A plugin of mygo-music
@@ -68,8 +69,11 @@ Everything but `cloudy` is mygo-music's manifest. In `cloudy`:
   version of the group it was written to. Cloudy shows a group's pages and
   buttons only where the plugin has it, at a version it knows.
 - `qualities` are the levels of audio the plugin offers, the lowest first.
-  Cloudy shows them by their labels and keeps the listener's choice by id.
-  Without them, mygo-music's `standard`, `high` and `lossless`.
+  设置 › 播放 has a row of the plugin's own for them, `<name>音质`, showing
+  their labels; `stream` gets the chosen one's `id` as `quality`, the middle
+  one until the listener picks. The account source (NetEase) has 播放音质
+  instead. Without `qualities`, mygo-music's `standard`, `high` and
+  `lossless`.
 - `services` are the host services below the plugin uses. Cloudy gives a
   plugin only those it names.
 - `claims` names what Cloudy kept before the plugin that the plugin takes
@@ -80,14 +84,16 @@ Everything but `cloudy` is mygo-music's manifest. In `cloudy`:
   are unsigned. The host ignores any manifest field called `official`.
 
 Settings the listener fills in go in the top-level `settings` (mygo-music's
-field). Cloudy shows them under 插件设置 on the plugin's page in 设置 › 插件:
+field). Cloudy shows them under 插件设置 on the plugin's page in 设置 › 插件,
+or, with `page`, on that page of Cloudy's settings, below Cloudy's own,
+under the plugin's name:
 
 ```json
 "settings": [
   { "key": "region", "label": "Region", "help": "Where your account is", "type": "select",
     "options": [{ "value": "cn", "label": "China" }, { "value": "intl", "label": "Elsewhere" }] },
   { "key": "token", "label": "API token", "type": "password", "link": "https://example.com/token" },
-  { "key": "lossless", "label": "Prefer lossless", "type": "boolean" }
+  { "key": "lossless", "label": "Prefer lossless", "type": "boolean", "page": "playback" }
 ]
 ```
 
@@ -96,12 +102,18 @@ field). Cloudy shows them under 插件设置 on the plugin's page in 设置 › 
   `"false"`, a select is the chosen option's `value`.
 - `label`, `help` and options' `label` go through the plugin's locales.
 - `link`, if any, adds a button that opens where to get the value.
+- `page` is one of `playback` (播放), `nowPlaying` (播放页), `lyrics` (歌词),
+  `appearance` (外观), `home` (首页与侧栏), `storage` (下载与缓存) and
+  `shortcuts` (快捷键与窗口). Any other value, or none, keeps it on the
+  plugin's page. Settings search finds it either way.
 - Text is written when the listener presses Enter or leaves the field.
   A plugin that exports `setSetting({key, value})` sees each value first and
   refuses it by throwing; the message is shown to the listener.
   `host.setting(key)` reads a value, empty until the listener sets one, so
   have a default.
-- Don't repeat what Cloudy already has (audio quality, sign-in, downloads):
+- Cloudy's own settings follow the plugin rather than being replaced: a
+  plugin changes them by what it declares (`qualities` above). Don't
+  declare what Cloudy already has (audio quality, sign-in, downloads):
   read those from the calls instead.
 
 Data belongs to the plugin ID and its origin. A change in signature

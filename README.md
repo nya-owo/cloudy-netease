@@ -72,7 +72,7 @@ node --import tsx scripts/parity.ts answers.json recordings.json
 
 ## 做其他音源
 
-Cloudy 能接入任何音源插件。插件的写法、清单字段、要实现的调用和宿主服务都在 [docs/plugins.md](docs/plugins.md)，本仓库就是完整的例子。欢迎来做其他平台的音源。
+Cloudy 能接入任何音源插件。插件的写法、清单字段、要实现的调用和宿主服务都在 [插件制作规范](docs/plugins.zh-CN.md)（[English](docs/plugins.md)），本仓库就是完整的例子。欢迎来做其他平台的音源。
 
 ## 许可
 
