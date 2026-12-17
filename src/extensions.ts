@@ -326,9 +326,11 @@ const library = {
   },
   // A song whose privilege didn't come back had its access unchecked.
   details: async ({ ids }: IDs) =>
-    (await details(ids)).map((t) =>
-      t.extra?.privilege ? t : { ...t, availabilityUnknown: true as const },
-    ),
+    (await details(ids)).map((t) => ({
+      ...t,
+      availabilityUnknown: t.extra?.privilege ? undefined : (true as const),
+    })),
+
   async artistSongs({ id, limit, offset }: ByID & Page) {
     const r = await web<{ songs: ServiceSong[]; total: number; more: boolean }>(
         "/api/v1/artist/songs",
