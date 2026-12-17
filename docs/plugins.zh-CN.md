@@ -15,6 +15,7 @@ Cloudy 从「音源」放音乐。本地文件是一个音源（`local`），由
 3. 在 `index.js` 里导出 `search`、`stream` 等函数，见下面的「每个音源都做的事」。
 4. 在 Cloudy 的 设置 › 插件 › 添加插件… 里选这个文件夹，或者填你的 GitHub 仓库地址（仓库要发布一个带 `plugin.json` 和 `index.js` 的 release）。
 5. 想用 Cloudy 的每日推荐、评论、歌单管理等页面，再按「Cloudy 的扩展」导出 `cloudy` 对象，并在 `cloudy.extensions` 里声明。
+6. 发布 release 后，到 [Cloudy 插件目录](https://github.com/nya-owo/cloudy-plugins) 提 PR 收录，以后大家就能在 Cloudy 里找到并安装它。
 
 插件运行在 moejs（一个嵌入式 JavaScript 引擎）里，不是浏览器，也不是 Node.js。能用的全局对象见最后的「宿主服务」。
 

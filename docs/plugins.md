@@ -5,6 +5,10 @@ in step with `docs/plugins.md` in Cloudy; the paths below are Cloudy's.
 This repository is the official plugin, and a working example of all of it.
 中文版：[plugins.zh-CN.md](plugins.zh-CN.md)。
 
+Cloudy installs a plugin from its folder, its zip, or a GitHub repository
+with a release. To list one where everyone can find it, send a pull request
+to the catalog: https://github.com/nya-owo/cloudy-plugins
+
 Cloudy plays music from sources. Its own files are one (`local`), kept by
 Cloudy itself; every other source is a plugin. A plugin of mygo-music
 (egoist/mygo-music) works in Cloudy as it is, and a plugin written for
