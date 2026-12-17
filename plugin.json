@@ -1,7 +1,7 @@
 {
   "id": "netease",
   "name": "网易云音乐",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "0.1.20",
   "main": "index.js",
   "playback": "stream",
@@ -17,18 +17,6 @@
       "nosup-hz1.127.net"
     ]
   },
-  "settings": [
-    {
-      "key": "quality",
-      "label": "Quality Override",
-      "help": "Leave empty to follow the player. Options: standard / higher / exhigh / lossless / hires / jymaster. Your account must have access to the requested quality."
-    },
-    {
-      "key": "loginMethod",
-      "label": "Sign-in Method",
-      "help": "Leave empty or use qr for QR sign-in; use web for website sign-in."
-    }
-  ],
   "navigation": [
     {
       "title": "For You",
@@ -102,7 +90,11 @@
         "label": "超清母带"
       }
     ],
-    "services": ["secrets", "fingerprintNCM1", "upload"],
+    "services": [
+      "secrets",
+      "fingerprintNCM1",
+      "upload"
+    ],
     "claims": "netease"
   }
 }

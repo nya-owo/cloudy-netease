@@ -70,6 +70,10 @@ node --import tsx scripts/parity.ts answers.json recordings.json
 - 比较忽略对象键顺序，保留数组顺序、重复项以及布尔映射的 false。脚本按可选字段名归一化空值、零值和空数组，单独把 `extra.privilege.id` 归一为字符串。其他值逐字段比较，不屏蔽时间戳、图片地址和流地址。差异带零基用例序号、调用名和字段路径。全部一致时退出码为 0。
 - 仓库样例按 Cloudy 1.x 内置网易云（Go）的代码和测试结构整理，作为接口与回归的基线。Cloudy 1.5.5 起网易云只由本插件提供，Go 端实现已删除。
 
+## 做其他音源
+
+Cloudy 能接入任何音源插件。插件的写法、清单字段、要实现的调用和宿主服务都在 [docs/plugins.md](docs/plugins.md)，本仓库就是完整的例子。欢迎来做其他平台的音源。
+
 ## 许可
 
 [AGPL-3.0-or-later](LICENSE)。本项目与网易公司无隶属关系。网易云音乐的接口可能变化。
