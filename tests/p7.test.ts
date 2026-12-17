@@ -432,7 +432,10 @@ test("only plain history echoes the original send body", async () => {
     signedIn: true,
   });
   const page = await h.plugin.cloudy.messages.history({ user: big });
-  assert.deepEqual(page.items.map((m) => m.echoText), ["  hello ", undefined, undefined]);
+  assert.deepEqual(
+    page.items.map((m) => m.echoText),
+    ["  hello ", undefined, undefined],
+  );
 });
 
 test("emoji groups are explicit on classic markers", async () => {
