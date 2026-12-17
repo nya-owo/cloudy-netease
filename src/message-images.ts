@@ -145,6 +145,7 @@ export function emoji() {
     ...derived.map(([marker, id]) => ({ marker, url: stickerPic(id) })),
     ...classic.map(([marker, id]) => ({
       marker,
+      classic: true,
       url: "https://s1.music.126.net/style/web2/emt/emoji_" + id + ".png",
     })),
   ];
