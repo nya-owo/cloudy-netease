@@ -1,7 +1,7 @@
 {
   "id": "netease",
   "name": "网易云音乐",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "0.1.20",
   "main": "index.js",
   "playback": "stream",
@@ -58,7 +58,7 @@
   ],
   "cloudy": {
     "api": 1,
-    "minVersion": "2.0.0",
+    "minVersion": "1.5.5",
     "extensions": {
       "membership": 1,
       "discover": 1,
