@@ -90,11 +90,7 @@
         "label": "超清母带"
       }
     ],
-    "services": [
-      "secrets",
-      "fingerprintNCM1",
-      "upload"
-    ],
+    "services": ["secrets", "fingerprintNCM1", "upload"],
     "claims": "netease"
   }
 }

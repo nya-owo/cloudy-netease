@@ -28,15 +28,31 @@ it names, one JavaScript file, run in moejs.
   "playback": "stream",
   "minAppVersion": "0.1.20",
   "permissions": { "network": ["*.music.163.com", "*.126.net"] },
-  "requestHeaders": [{ "hosts": ["*.126.net"], "headers": { "Referer": "https://music.163.com/" } }],
+  "requestHeaders": [
+    { "hosts": ["*.126.net"], "headers": { "Referer": "https://music.163.com/" } }
+  ],
   "cloudy": {
     "api": 1,
     "minVersion": "1.5.5",
-    "extensions": { "discover": 1, "radio": 1, "library": 1, "threads": 1, "songInfo": 1,
-                    "podcasts": 1, "social": 1, "cloud": 1, "scrobble": 1, "listening": 1,
-                    "download": 1, "membership": 1 },
-    "qualities": [{ "id": "standard", "label": "标准" }, { "id": "exhigh", "label": "极高" },
-                  { "id": "lossless", "label": "无损" }],
+    "extensions": {
+      "discover": 1,
+      "radio": 1,
+      "library": 1,
+      "threads": 1,
+      "songInfo": 1,
+      "podcasts": 1,
+      "social": 1,
+      "cloud": 1,
+      "scrobble": 1,
+      "listening": 1,
+      "download": 1,
+      "membership": 1
+    },
+    "qualities": [
+      { "id": "standard", "label": "标准" },
+      { "id": "exhigh", "label": "极高" },
+      { "id": "lossless", "label": "无损" }
+    ],
     "services": ["secrets", "files", "playerState", "audioClip", "emit"],
     "claims": "netease"
   }
@@ -112,39 +128,39 @@ cancels. Otherwise the request can finish and Cloudy drops the answer.
 
 These are mygo-music's, with the same names and parameters.
 
-| Export | Parameters | Answer |
-| --- | --- | --- |
-| `signIn` | | `Account` |
-| `signOut` | | |
-| `account` | | `Account` or null |
-| `search` | `query`, `kind` (`tracks`, `albums`, `artists`, `playlists`, `shows`; Cloudy also `users`), `offset`; Cloudy adds `limit` | `SearchResult` |
-| `suggest` | `query` | `string[]` |
-| `playlists` | | `Playlist[]`, made and saved |
-| `playlist` | `id` | `Playlist` with its tracks |
-| `album` | `id` | `AlbumPage` |
-| `artist` | `id` | `ArtistPage` |
-| `liked` | `offset` | `Page` |
-| `recent` | | `Track[]` |
-| `isLiked` | `ids` | `{ [id]: boolean }` |
-| `like`, `likeEpisode` | `id`, `on` | |
-| `createPlaylist` | `name` | `Playlist` |
-| `renamePlaylist` | `id`, `name` | |
-| `deletePlaylist` | `id` | |
-| `addToPlaylist`, `removeFromPlaylist` | `id`, `trackIds` | |
-| `movePlaylistTrack` | `id`, `from`, `to` | |
-| `savePlaylist`, `saveAlbum`, `followArtist`, `subscribeShow` | `id`, `on` | |
-| `savedAlbums` | `offset` | `AlbumList` |
-| `shows` | | `Show[]` |
-| `show` | `id`, `offset` | `ShowPage` |
-| `stations` | | `Station[]` |
-| `stationNext` | `id` | `Track[]` |
-| `comments` | `trackId`, `offset` | `CommentPage` |
-| `likeComment` | `trackId`, `commentId`, `on` | |
-| `postComment` | `trackId`, `text` | `Comment` |
-| `lyrics` | `id` | `Lyrics` |
-| `played` | `id` | |
-| `stream` | `id`, `quality` | `Stream` |
-| `home`, `browse` | `page` for browse only | `Browse` (mygo-music's; Cloudy shows its own pages for a plugin of `discover`) |
+| Export                                                       | Parameters                                                                                                                | Answer                                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `signIn`                                                     |                                                                                                                           | `Account`                                                                      |
+| `signOut`                                                    |                                                                                                                           |                                                                                |
+| `account`                                                    |                                                                                                                           | `Account` or null                                                              |
+| `search`                                                     | `query`, `kind` (`tracks`, `albums`, `artists`, `playlists`, `shows`; Cloudy also `users`), `offset`; Cloudy adds `limit` | `SearchResult`                                                                 |
+| `suggest`                                                    | `query`                                                                                                                   | `string[]`                                                                     |
+| `playlists`                                                  |                                                                                                                           | `Playlist[]`, made and saved                                                   |
+| `playlist`                                                   | `id`                                                                                                                      | `Playlist` with its tracks                                                     |
+| `album`                                                      | `id`                                                                                                                      | `AlbumPage`                                                                    |
+| `artist`                                                     | `id`                                                                                                                      | `ArtistPage`                                                                   |
+| `liked`                                                      | `offset`                                                                                                                  | `Page`                                                                         |
+| `recent`                                                     |                                                                                                                           | `Track[]`                                                                      |
+| `isLiked`                                                    | `ids`                                                                                                                     | `{ [id]: boolean }`                                                            |
+| `like`, `likeEpisode`                                        | `id`, `on`                                                                                                                |                                                                                |
+| `createPlaylist`                                             | `name`                                                                                                                    | `Playlist`                                                                     |
+| `renamePlaylist`                                             | `id`, `name`                                                                                                              |                                                                                |
+| `deletePlaylist`                                             | `id`                                                                                                                      |                                                                                |
+| `addToPlaylist`, `removeFromPlaylist`                        | `id`, `trackIds`                                                                                                          |                                                                                |
+| `movePlaylistTrack`                                          | `id`, `from`, `to`                                                                                                        |                                                                                |
+| `savePlaylist`, `saveAlbum`, `followArtist`, `subscribeShow` | `id`, `on`                                                                                                                |                                                                                |
+| `savedAlbums`                                                | `offset`                                                                                                                  | `AlbumList`                                                                    |
+| `shows`                                                      |                                                                                                                           | `Show[]`                                                                       |
+| `show`                                                       | `id`, `offset`                                                                                                            | `ShowPage`                                                                     |
+| `stations`                                                   |                                                                                                                           | `Station[]`                                                                    |
+| `stationNext`                                                | `id`                                                                                                                      | `Track[]`                                                                      |
+| `comments`                                                   | `trackId`, `offset`                                                                                                       | `CommentPage`                                                                  |
+| `likeComment`                                                | `trackId`, `commentId`, `on`                                                                                              |                                                                                |
+| `postComment`                                                | `trackId`, `text`                                                                                                         | `Comment`                                                                      |
+| `lyrics`                                                     | `id`                                                                                                                      | `Lyrics`                                                                       |
+| `played`                                                     | `id`                                                                                                                      |                                                                                |
+| `stream`                                                     | `id`, `quality`                                                                                                           | `Stream`                                                                       |
+| `home`, `browse`                                             | `page` for browse only                                                                                                    | `Browse` (mygo-music's; Cloudy shows its own pages for a plugin of `discover`) |
 
 Cloudy doesn't play remote sources (`playback: "remote"`, the `remote*`
 exports): such a plugin installs, and says it can't play.
@@ -165,80 +181,80 @@ groups, at version 1, and what each function takes and answers, the Go
 interface of the same name in `internal/music/ext.go` saying what they
 mean:
 
-| Group | Function | Parameters | Answer |
-| --- | --- | --- | --- |
-| `membership` | `importCookie` | `text` | `Account` |
-| | `memberships` | | `MemberPlan[]` |
-| `discover` | `daily` | | `Track[]` |
-| | `dislike` | `id` | `Track` or null, the song in its place |
-| | `historyDates` | | `HistoryDays` |
-| | `historyDaily` | `date` (YYYY-MM-DD) | `Track[]` |
-| | `styles` | | `StyleCategory[]` |
-| | `styleDaily` | | `StyleSongs` |
-| | `saveStyleTags` | `category`, `tags` | |
-| | `featured`, `highQuality` | `limit` | `Playlist[]` |
-| | `recommended`, `charts` | | `Playlist[]` |
-| | `category` | `category`, `limit` | `Playlist[]` |
-| | `suggestions` | `query` | `Suggestions` |
-| `radio` | `fm` | `mode` | `Track[]` |
-| | `trash` | `id` | |
-| | `heartMode` | `song`, `start`, `playlist` | `Track[]` |
-| `library` | `userPlaylists` | `user` | `{ made: Playlist[], saved: Playlist[] }` |
-| | `summary` | `id` | `Playlist` without tracks |
-| | `moveTracks` | `playlist`, `ids`, `before` ("" for the end) | `string[]`, the new order |
-| | `likedIds` | `user` | `string[]` |
-| | `details` | `ids` | `Track[]`, in that order |
-| | `artistSongs`, `artistAlbums` | `id`, `limit`, `offset` | `Page`, `AlbumList` |
-| | `followedArtists` | | `Artist[]` |
-| `threads` | `comments` | `thread`, `offset`, `limit` | `CommentPage` (with `hot` on the first page) |
-| | `post` | `thread`, `text` | `Comment` |
-| | `delete` | `thread`, `id` | |
-| | `like` | `thread`, `id`, `on` | |
-| | `counts` | `thread` | `Counts` |
-| `songInfo` | `choruses` | `ids` | `{ [id]: Chorus }` |
-| | `wiki` | `id` | `SongWiki`, with `features` |
-| | `tags` | `id` | `{ genres: string[], moods: string[] }` |
-| | `redCount` | `id` | `RedCount` |
-| | `artistIntro` | `id` | `ArtistIntro` |
-| `podcasts` | `recommended` | | `Show[]` |
-| | `hot` | `limit`, `offset` | `{ shows: Show[], more: boolean }` |
-| | `created` | `user` | `Show[]` |
-| | `liked` | `episodes` | `{ [id]: boolean }` |
-| | `episodes` | `show`, `limit`, `offset` | `Page` |
-| `social` | `user` | `id` | `User` |
-| | `events` | `user`, `limit`, `before` | `EventPage` |
-| | `ranking` | `user` | `Ranked[]` |
-| | `listenTotal` | `user` | `ListenTotal` |
-| | `plays` | `limit` | `Play[]` |
-| `cloud` | `list` | | `CloudDrive` (`files`, one per track, where a file's id is not its song's) |
-| | `delete` | `ids` (file ids) | `string[]`, those deleted |
-| | `upload` | `file` (opaque handle for this call), `meta` (`UploadMeta`) | `string`, the song's id |
-| | `lyrics` | `id` | `Lyrics` |
-| `scrobble` | `start` | `play` (`ScrobblePlay`) | |
-| | `end` | `play`, `seconds`, `ended` | |
-| `listening` | `weekMinutes` | `start` (Unix ms of the week's Sunday, Beijing), `current` | `{ days: number[7], ok: boolean }` |
-| | `listens` | `cursor`, `size` | `{ listens: Listen[], next: string }` |
-| `download` | `stream` | `id`, `quality` | `Stream` |
-| `recognize` | `match` | `pcm` (base64 little-endian float32 mono samples), `rate` (Hz), or `fingerprint` and `duration` (seconds) with `fingerprintNCM1` | `Recognized[]` |
-| `messages` | `conversations` | `offset` | `ConversationsPage` |
-| | `history` | `user`, `before` | `HistoryPage` |
-| | `send` | `user`, `message` (`Outgoing`) | `null` |
-| | `read` | `user` | `null` |
-| | `stickerGroups` | | `StickerGroup[]` |
-| | `stickerPage` | `group`, `cursor` | `StickerPage` |
-| | `emoji` | | `SmallEmoji[]` |
-| `together` | `status` | | `RoomState` |
-| | `create` | | `Room` |
-| | `parse` | `text` | `Invitation` |
-| | `link` | `room`, `inviter`, `song` | `string` |
-| | `check` | `room` | `RoomCheck` |
-| | `accept` | `room`, `inviter` | `Room` |
-| | `invite` | `room`, `user` | `null` |
-| | `sync` | `room` | `RoomSnapshot` |
-| | `heartbeat` | `room`, `song`, `playing`, `progress` | `RoomBeat` |
-| | `send` | `room`, `report` | `null` |
-| | `replace` | `room`, `list` | `null` |
-| | `end` | `room` | `RoomTotals` |
+| Group        | Function                      | Parameters                                                                                                                       | Answer                                                                     |
+| ------------ | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `membership` | `importCookie`                | `text`                                                                                                                           | `Account`                                                                  |
+|              | `memberships`                 |                                                                                                                                  | `MemberPlan[]`                                                             |
+| `discover`   | `daily`                       |                                                                                                                                  | `Track[]`                                                                  |
+|              | `dislike`                     | `id`                                                                                                                             | `Track` or null, the song in its place                                     |
+|              | `historyDates`                |                                                                                                                                  | `HistoryDays`                                                              |
+|              | `historyDaily`                | `date` (YYYY-MM-DD)                                                                                                              | `Track[]`                                                                  |
+|              | `styles`                      |                                                                                                                                  | `StyleCategory[]`                                                          |
+|              | `styleDaily`                  |                                                                                                                                  | `StyleSongs`                                                               |
+|              | `saveStyleTags`               | `category`, `tags`                                                                                                               |                                                                            |
+|              | `featured`, `highQuality`     | `limit`                                                                                                                          | `Playlist[]`                                                               |
+|              | `recommended`, `charts`       |                                                                                                                                  | `Playlist[]`                                                               |
+|              | `category`                    | `category`, `limit`                                                                                                              | `Playlist[]`                                                               |
+|              | `suggestions`                 | `query`                                                                                                                          | `Suggestions`                                                              |
+| `radio`      | `fm`                          | `mode`                                                                                                                           | `Track[]`                                                                  |
+|              | `trash`                       | `id`                                                                                                                             |                                                                            |
+|              | `heartMode`                   | `song`, `start`, `playlist`                                                                                                      | `Track[]`                                                                  |
+| `library`    | `userPlaylists`               | `user`                                                                                                                           | `{ made: Playlist[], saved: Playlist[] }`                                  |
+|              | `summary`                     | `id`                                                                                                                             | `Playlist` without tracks                                                  |
+|              | `moveTracks`                  | `playlist`, `ids`, `before` ("" for the end)                                                                                     | `string[]`, the new order                                                  |
+|              | `likedIds`                    | `user`                                                                                                                           | `string[]`                                                                 |
+|              | `details`                     | `ids`                                                                                                                            | `Track[]`, in that order                                                   |
+|              | `artistSongs`, `artistAlbums` | `id`, `limit`, `offset`                                                                                                          | `Page`, `AlbumList`                                                        |
+|              | `followedArtists`             |                                                                                                                                  | `Artist[]`                                                                 |
+| `threads`    | `comments`                    | `thread`, `offset`, `limit`                                                                                                      | `CommentPage` (with `hot` on the first page)                               |
+|              | `post`                        | `thread`, `text`                                                                                                                 | `Comment`                                                                  |
+|              | `delete`                      | `thread`, `id`                                                                                                                   |                                                                            |
+|              | `like`                        | `thread`, `id`, `on`                                                                                                             |                                                                            |
+|              | `counts`                      | `thread`                                                                                                                         | `Counts`                                                                   |
+| `songInfo`   | `choruses`                    | `ids`                                                                                                                            | `{ [id]: Chorus }`                                                         |
+|              | `wiki`                        | `id`                                                                                                                             | `SongWiki`, with `features`                                                |
+|              | `tags`                        | `id`                                                                                                                             | `{ genres: string[], moods: string[] }`                                    |
+|              | `redCount`                    | `id`                                                                                                                             | `RedCount`                                                                 |
+|              | `artistIntro`                 | `id`                                                                                                                             | `ArtistIntro`                                                              |
+| `podcasts`   | `recommended`                 |                                                                                                                                  | `Show[]`                                                                   |
+|              | `hot`                         | `limit`, `offset`                                                                                                                | `{ shows: Show[], more: boolean }`                                         |
+|              | `created`                     | `user`                                                                                                                           | `Show[]`                                                                   |
+|              | `liked`                       | `episodes`                                                                                                                       | `{ [id]: boolean }`                                                        |
+|              | `episodes`                    | `show`, `limit`, `offset`                                                                                                        | `Page`                                                                     |
+| `social`     | `user`                        | `id`                                                                                                                             | `User`                                                                     |
+|              | `events`                      | `user`, `limit`, `before`                                                                                                        | `EventPage`                                                                |
+|              | `ranking`                     | `user`                                                                                                                           | `Ranked[]`                                                                 |
+|              | `listenTotal`                 | `user`                                                                                                                           | `ListenTotal`                                                              |
+|              | `plays`                       | `limit`                                                                                                                          | `Play[]`                                                                   |
+| `cloud`      | `list`                        |                                                                                                                                  | `CloudDrive` (`files`, one per track, where a file's id is not its song's) |
+|              | `delete`                      | `ids` (file ids)                                                                                                                 | `string[]`, those deleted                                                  |
+|              | `upload`                      | `file` (opaque handle for this call), `meta` (`UploadMeta`)                                                                      | `string`, the song's id                                                    |
+|              | `lyrics`                      | `id`                                                                                                                             | `Lyrics`                                                                   |
+| `scrobble`   | `start`                       | `play` (`ScrobblePlay`)                                                                                                          |                                                                            |
+|              | `end`                         | `play`, `seconds`, `ended`                                                                                                       |                                                                            |
+| `listening`  | `weekMinutes`                 | `start` (Unix ms of the week's Sunday, Beijing), `current`                                                                       | `{ days: number[7], ok: boolean }`                                         |
+|              | `listens`                     | `cursor`, `size`                                                                                                                 | `{ listens: Listen[], next: string }`                                      |
+| `download`   | `stream`                      | `id`, `quality`                                                                                                                  | `Stream`                                                                   |
+| `recognize`  | `match`                       | `pcm` (base64 little-endian float32 mono samples), `rate` (Hz), or `fingerprint` and `duration` (seconds) with `fingerprintNCM1` | `Recognized[]`                                                             |
+| `messages`   | `conversations`               | `offset`                                                                                                                         | `ConversationsPage`                                                        |
+|              | `history`                     | `user`, `before`                                                                                                                 | `HistoryPage`                                                              |
+|              | `send`                        | `user`, `message` (`Outgoing`)                                                                                                   | `null`                                                                     |
+|              | `read`                        | `user`                                                                                                                           | `null`                                                                     |
+|              | `stickerGroups`               |                                                                                                                                  | `StickerGroup[]`                                                           |
+|              | `stickerPage`                 | `group`, `cursor`                                                                                                                | `StickerPage`                                                              |
+|              | `emoji`                       |                                                                                                                                  | `SmallEmoji[]`                                                             |
+| `together`   | `status`                      |                                                                                                                                  | `RoomState`                                                                |
+|              | `create`                      |                                                                                                                                  | `Room`                                                                     |
+|              | `parse`                       | `text`                                                                                                                           | `Invitation`                                                               |
+|              | `link`                        | `room`, `inviter`, `song`                                                                                                        | `string`                                                                   |
+|              | `check`                       | `room`                                                                                                                           | `RoomCheck`                                                                |
+|              | `accept`                      | `room`, `inviter`                                                                                                                | `Room`                                                                     |
+|              | `invite`                      | `room`, `user`                                                                                                                   | `null`                                                                     |
+|              | `sync`                        | `room`                                                                                                                           | `RoomSnapshot`                                                             |
+|              | `heartbeat`                   | `room`, `song`, `playing`, `progress`                                                                                            | `RoomBeat`                                                                 |
+|              | `send`                        | `room`, `report`                                                                                                                 | `null`                                                                     |
+|              | `replace`                     | `room`, `list`                                                                                                                   | `null`                                                                     |
+|              | `end`                         | `room`                                                                                                                           | `RoomTotals`                                                               |
 
 Set `system: true` on a `User` representing a service account, especially
 in `messages.conversations`. Cloudy skips these users when suggesting
@@ -323,16 +339,16 @@ What `host` gives every plugin is mygo-music's: `platform`, `arch`, `dir`,
 
 Cloudy adds these, each only to a plugin that names it in `services`:
 
-| Service | What it does |
-| --- | --- |
-| `secrets` | `host.secrets.get(key)`, `set(key, value)`, `remove(key)` for strings in the plugin's keyring namespace. Where Cloudy keeps no secrets in the keyring (a Linux desktop without one, development and ad-hoc signed macOS builds) they are private files under `plugins/secrets`. A missing key returns `undefined`. |
-| `files` | `host.files.read(name)` and `write(name, text)` for UTF-8 files under the plugin's data folder in `files/`. Use relative names with forward slashes. |
-| `playerState` | `host.playerState()` returns `{track, positionMs, playing}`. The track is a Ref string such as `netease:123`. |
-| `audioClip` | `host.audioClip()` throws unsupported. Recognition input is supplied through `match`. |
-| `fingerprintNCM1` | Cloudy computes the fingerprint for `recognize.match` and supplies it with the duration. There is no callable host method. |
-| `upload` | `host.upload.info(file)` returns a Promise for `{name, size, md5}`: the base name, bytes and lowercase hex digest. |
-| `upload` | `host.upload.post(file, {url, method, headers})` returns a Promise for `{status}`. After `info`, it streams the selected file once with progress. The method defaults to POST and also accepts PUT. |
-| `emit` | `host.emit(topic, data)` queues a topic and JSON value for ordered delivery. A full queue drops new events. |
+| Service           | What it does                                                                                                                                                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `secrets`         | `host.secrets.get(key)`, `set(key, value)`, `remove(key)` for strings in the plugin's keyring namespace. Where Cloudy keeps no secrets in the keyring (a Linux desktop without one, development and ad-hoc signed macOS builds) they are private files under `plugins/secrets`. A missing key returns `undefined`. |
+| `files`           | `host.files.read(name)` and `write(name, text)` for UTF-8 files under the plugin's data folder in `files/`. Use relative names with forward slashes.                                                                                                                                                               |
+| `playerState`     | `host.playerState()` returns `{track, positionMs, playing}`. The track is a Ref string such as `netease:123`.                                                                                                                                                                                                      |
+| `audioClip`       | `host.audioClip()` throws unsupported. Recognition input is supplied through `match`.                                                                                                                                                                                                                              |
+| `fingerprintNCM1` | Cloudy computes the fingerprint for `recognize.match` and supplies it with the duration. There is no callable host method.                                                                                                                                                                                         |
+| `upload`          | `host.upload.info(file)` returns a Promise for `{name, size, md5}`: the base name, bytes and lowercase hex digest.                                                                                                                                                                                                 |
+| `upload`          | `host.upload.post(file, {url, method, headers})` returns a Promise for `{status}`. After `info`, it streams the selected file once with progress. The method defaults to POST and also accepts PUT.                                                                                                                |
+| `emit`            | `host.emit(topic, data)` queues a topic and JSON value for ordered delivery. A full queue drops new events.                                                                                                                                                                                                        |
 
 Declare `minVersion` for the first Cloudy release supporting any new service
 the plugin requires. The fingerprint service accepts at most 16 seconds of
