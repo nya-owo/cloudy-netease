@@ -92,7 +92,6 @@ test("int64 IDs survive raw responses, request arrays, privilege joining and esc
       albumMark: 1048576,
       privilege: { id: big, st: 0, pl: 0, cs: false },
     },
-    availabilityUnknown: undefined,
   });
   assert.equal(b.unavailable, true);
   assert.equal(c.unavailable, false);

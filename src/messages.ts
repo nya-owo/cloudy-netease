@@ -22,6 +22,12 @@ type Sticker = {
 };
 type Outgoing = { kind: string; text?: string; sticker?: Sticker };
 const missingUser = { userId: 0, nickname: "" };
+// person is someone of a conversation; NetEase's own notice accounts, IDs
+// under 10000, are system users no one can listen with.
+function person(u: ServiceUser) {
+  const p = userInfo(u);
+  return Number(u.userId || 0) < 10000 ? { ...p, system: true } : p;
+}
 type Message = Fields & { fromUser?: ServiceUser; toUser?: ServiceUser };
 
 function object(value: unknown): Fields | undefined {
@@ -171,7 +177,7 @@ export const messages = {
       );
       const msgs = list(res.msgs);
       const items = msgs.flatMap((row) => {
-        const user = userInfo(
+        const user = person(
           (optionalID(row.fromUser?.userId) === self ? row.toUser : row.fromUser) ?? missingUser,
         );
         if (!optionalID(user.id) || user.id === self) return [];
@@ -223,8 +229,8 @@ export const messages = {
           id: keyID,
           key,
           time,
-          from: userInfo(row.fromUser ?? missingUser),
-          to: userInfo(row.toUser ?? missingUser),
+          from: person(row.fromUser ?? missingUser),
+          to: person(row.toUser ?? missingUser),
           text: decoded.text,
           ...(decoded.echoText && { echoText: decoded.echoText }),
           ...(decoded.media && { media: decoded.media }),

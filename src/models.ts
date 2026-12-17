@@ -25,8 +25,6 @@ const sid = (v?: string | number) => (v && v !== "0" ? String(v) : "");
 export function userInfo(u: ServiceUser) {
   return {
     id: sid(u.userId),
-    // NetEase's own notice accounts, which no one can listen with.
-    system: Number(u.userId || 0) < 10000 || undefined,
     name: u.nickname || "",
     imageUrl: u.avatarUrl,
     signature: u.signature,

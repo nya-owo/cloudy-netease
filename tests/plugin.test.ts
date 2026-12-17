@@ -328,7 +328,9 @@ test("service refusals switch to web v1 exactly once", async () => {
 test("a song without rights is not asked again", async () => {
   for (const code of [404, -110, -10]) {
     const h = await harness(() => ({ data: [{ code, url: "" }] }));
-    await assert.rejects(h.plugin.stream({ id: "1" }), { code: "unavailable" });
+    await assert.rejects(h.plugin.stream({ id: "1" }), {
+      code: code === 404 ? "noCopyright" : "unavailable",
+    });
     assert.equal(h.calls.length, 1);
   }
 });

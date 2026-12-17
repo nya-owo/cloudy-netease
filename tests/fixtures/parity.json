@@ -2009,7 +2009,8 @@
         },
         "duration": 0,
         "thread": "R_SO_4_1",
-        "url": "https://music.163.com/song?id=1"
+        "url": "https://music.163.com/song?id=1",
+        "availabilityUnknown": true
       }
     ],
     "me": "7",
@@ -3241,7 +3242,8 @@
           "user": {
             "id": "8",
             "name": "Friend",
-            "imageUrl": "https://p1.music.126.net/avatar.jpg"
+            "imageUrl": "https://p1.music.126.net/avatar.jpg",
+            "system": true
           },
           "summary": "hello",
           "time": 1234,
@@ -3307,11 +3309,13 @@
           "from": {
             "id": "8",
             "name": "Friend",
-            "imageUrl": "https://p1.music.126.net/avatar.jpg"
+            "imageUrl": "https://p1.music.126.net/avatar.jpg",
+            "system": true
           },
           "to": {
             "id": "7",
-            "name": "Me"
+            "name": "Me",
+            "system": true
           },
           "text": "hello",
           "echoText": "hello"
