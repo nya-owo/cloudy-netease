@@ -273,5 +273,9 @@ async function moveAt({ id: pid, from, to }: ByID & { from: number; to: number }
 
 export async function savePlaylist({ id: pid, on }: Toggle) {
   await editablePlaylist(pid);
-  await eapi(`/api/playlist/${on ? "subscribe" : "unsubscribe"}`, { id: id(pid) });
+  // EAPI answered every save with 405 「操作过于频繁」, even the first one of
+  // a session (cloudy#601); the browser's WEAPI write is what the site uses.
+  await weapi(`/api/playlist/${on ? "subscribe" : "unsubscribe"}`, { id: id(pid) }).catch((e) =>
+    refused(e),
+  );
 }

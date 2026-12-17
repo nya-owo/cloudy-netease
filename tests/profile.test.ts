@@ -106,6 +106,28 @@ test("ordinary playlists remain editable and saveable", async () => {
   assert.equal(writes[1].params.op, "del");
 });
 
+// EAPI refused every playlist save with 405 (cloudy#601): saves go through
+// the browser's WEAPI, and NetEase's own reason reaches the listener.
+test("playlist saves use WEAPI and pass on NetEase's refusal", async () => {
+  let refuse = false;
+  const h = await harness(
+    ({ path, url, params }) => {
+      if (path === "/api/v6/playlist/detail") return { playlist: playlist(3) };
+      assert.equal(url.pathname, `/weapi/playlist/${path.split("/").pop()}`);
+      assert.equal(params.id, "3");
+      return refuse ? { code: 405, message: "操作过于频繁，请稍后再试" } : {};
+    },
+    { signedIn: true },
+  );
+  await h.plugin.savePlaylist({ id: "3", on: true });
+  await h.plugin.savePlaylist({ id: "3", on: false });
+  refuse = true;
+  await assert.rejects(h.plugin.savePlaylist({ id: "3", on: true }), {
+    code: "refused",
+    message: "操作过于频繁，请稍后再试",
+  });
+});
+
 // A delayed editability check must not authorize a write under a different session.
 test("logout during a playlist check prevents the pending mutation", async () => {
   let release!: () => void, started!: () => void;
