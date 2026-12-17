@@ -231,7 +231,7 @@ export async function cloudLyrics({ id }: ByID) {
 function lossless(level: string) {
   return ["lossless", "hires", "jymaster"].includes(level);
 }
-async function address(audio: string, level: string) {
+async function address(audio: string, level: string, avoid: string[] = []) {
   const path = "/api/song/enhance/player/url/v1",
     params = { ids: "[" + audio + "]", level, encodeType: lossless(level) ? "flac" : "mp3" };
   type Result = { data?: ServiceStream[] };
@@ -265,8 +265,18 @@ async function address(audio: string, level: string) {
     throw fail("format", type);
   const url = new URL(item.url);
   if (!/^https?:$/.test(url.protocol)) throw fail("unavailable", "not available");
+  let target = item.url;
+  if (/^m\d+\.music\.126\.net$/.test(url.hostname) && avoid.includes(url.hostname)) {
+    const mirror = [804, 802, 803, 702, 801, 701]
+      .map((n) => "m" + n + ".music.126.net")
+      .find((host) => !avoid.includes(host));
+    if (mirror) target = target.replace(/^(https?:\/\/)m\d+\.music\.126\.net/i, "$1" + mirror);
+  }
   return {
-    url: /^(\d+\.){3}\d+$|^\[/.test(url.hostname) ? item.url : https(item.url),
+    ...(typeof item.md5 === "string" && /^[a-f0-9]{32}$/i.test(item.md5)
+      ? { md5: item.md5.toLowerCase() }
+      : {}),
+    url: /^(\d+\.){3}\d+$|^\[/.test(url.hostname) ? item.url : https(target),
     type,
     quality: item.level && LEVELS.includes(item.level) ? item.level : level,
     size: item.size || 0,
@@ -275,15 +285,19 @@ async function address(audio: string, level: string) {
     headers: { "User-Agent": UA, Referer: SITE + "/" },
   };
 }
-export async function stream({ id, quality = "standard" }: ByID & { quality?: string }) {
+export async function stream({
+  id,
+  quality = "standard",
+  avoid,
+}: ByID & { quality?: string; avoid?: string[] }) {
   const { audio } = trackIdentity(id),
     level = host.setting("quality") || (quality === "high" ? "exhigh" : quality);
   if (!LEVELS.includes(level)) throw fail("setup", tr("Invalid quality setting"));
   try {
-    return await address(audio, level);
+    return await address(audio, level, avoid);
   } catch (e) {
     if (lossless(level) && e instanceof Error && "code" in e && e.code === "format")
-      return address(audio, "exhigh").catch(() => {
+      return address(audio, "exhigh", avoid).catch(() => {
         throw e;
       });
     throw e;
