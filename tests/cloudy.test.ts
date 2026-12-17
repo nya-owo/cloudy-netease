@@ -127,6 +127,26 @@ test("secrets take precedence and logout clears both stores", async () => {
   await h.plugin.signOut();
   assert.equal(keys.size, 0);
 });
+test("the session Cloudy hands over becomes the plugin's cookies", async () => {
+  const h = await harness(({ path }) =>
+    path.endsWith("get") ? { profile: { userId: 3, nickname: "M" } } : {},
+  );
+  const keys = new Map<string, string>([["session", "MUSIC_U=fake; __csrf=fixture"]]);
+  Object.assign(h.host, {
+    secrets: {
+      get: (k: string) => keys.get(k),
+      set: (k: string, v: string) => keys.set(k, v),
+      remove: (k: string) => keys.delete(k),
+    },
+  });
+  assert.equal((await h.plugin.account())?.id, "3");
+  assert.ok(!keys.has("session"));
+  assert.deepEqual(JSON.parse(keys.get("cookies") || "{}"), { MUSIC_U: "fake", __csrf: "fixture" });
+  keys.set("session", "__csrf=only");
+  await h.plugin.signOut();
+  assert.equal(await h.plugin.account(), null);
+  assert.ok(!keys.has("cookies"));
+});
 test("QR waiting, scanned and expired states", async () => {
   const codes = [801, 802, 800];
   const h = await harness(

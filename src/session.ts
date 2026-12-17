@@ -25,9 +25,27 @@ export const load = <K extends keyof StorageSchema>(
   fallback: StorageSchema[K],
 ): StorageSchema[K] => {
   if (key === "cookies" && host.secrets)
-    return JSON.parse(host.secrets.get(key) || "{}") as StorageSchema[K];
+    return JSON.parse(host.secrets.get(key) || claimed() || "{}") as StorageSchema[K];
   return (host.storage.get(key) as StorageSchema[K] | undefined) ?? fallback;
 };
+
+// Cloudy hands an official plugin the built-in client's session once, as
+// the Cookie header it kept ("MUSIC_U=…; __csrf=…") under "session". It
+// becomes this plugin's own cookies, so nobody has to scan the QR code again.
+function claimed() {
+  const text = host.secrets?.get("session");
+  if (!text) return undefined;
+  const cookies: Record<string, string> = {};
+  for (const part of text.split(";")) {
+    const m = /^\s*(MUSIC_U|__csrf)=([^\s;]+)\s*$/.exec(part);
+    if (m) cookies[m[1]] = m[2];
+  }
+  host.secrets?.remove("session");
+  if (!cookies.MUSIC_U) return undefined;
+  const json = JSON.stringify(cookies);
+  host.secrets?.set("cookies", json);
+  return json;
+}
 
 export const save = <K extends keyof StorageSchema>(key: K, value: StorageSchema[K]) => {
   if (key === "cookies" && host.secrets) {
