@@ -84,7 +84,7 @@ test("int64 IDs survive raw responses, request arrays, privilege joining and esc
     disc: 2,
     aliases: ["alias"],
     reason: "R",
-    coverOf: { id: "9007199254740999", source: "netease" },
+    coverOf: "netease:9007199254740999", // a Ref string, as Cloudy reads it
     extra: {
       fee: 1,
       mark: 1048576,

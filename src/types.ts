@@ -34,7 +34,7 @@ export interface Track {
   disc?: number;
   aliases?: string[];
   reason?: string;
-  coverOf?: { source: string; id: string };
+  coverOf?: string; // a Ref such as netease:123
   episodeId?: string;
   publishedAt?: number;
   extra?: {

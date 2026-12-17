@@ -118,7 +118,7 @@ export function toTrack(t: ServiceSong, privilege = t.privilege) {
     disc: position(t.cd),
     aliases: t.alia,
     reason: t.reason,
-    coverOf: origin ? { source: "netease", id: origin } : undefined,
+    coverOf: origin ? `netease:${origin}` : undefined,
     extra: Object.values(extra).some(Boolean) ? extra : undefined,
   };
 }
