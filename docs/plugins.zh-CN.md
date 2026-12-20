@@ -85,8 +85,10 @@ Cloudy 从「音源」放音乐。本地文件是一个音源（`local`），由
 ]
 ```
 
-- `type` 可以是 `text`（默认）、`password`、`boolean` 或 `select`。不认识的类型按文本显示。值都是字符串：开关是 `"true"` 或 `"false"`，单选是选中项的 `value`。
-- `label`、`help` 和选项的 `label` 都会经过插件的翻译文件（`locales/`）。`help` 在鼠标停在这一行上时显示。
+- `type` 可以是 `text`（默认）、`password`、`boolean`、`select`、`file` 或 `action`。不认识的类型按文本显示。值都是字符串：开关是 `"true"` 或 `"false"`，单选是选中项的 `value`。
+- `file` 让用户选一个文件，可以用 `accept` 限定扩展名（如 `[".js", ".json"]`）。插件必须导出 `setSetting`，它会收到 `{key, value, file: {name, content}}`：`content` 是 UTF-8 文本，最大 4 MB，开头的 BOM 已去掉。需要的内容要自己存（用 `files` 服务），Cloudy 只把文件名存为设置的值。抛出错误就算拒绝这个文件。用户移除文件时，`setSetting` 收到空的 `value`，没有 `file`。
+- `action` 是一个按钮，文字写在 `button` 里（不写就是「执行」），用来做测速这类不是填值的事。点击后调用插件导出的 `action({key, signal})`，返回的字符串或抛出的错误信息会显示给用户。最长 2 分钟，不会挡住其他调用。
+- `label`、`help`、`button` 和选项的 `label` 都会经过插件的翻译文件（`locales/`）。`help` 在鼠标停在这一行上时显示。
 - `link` 会加一个「去获取」按钮，打开获取这个值的网页。
 - `page` 可以是 `playback`（播放）、`nowPlaying`（播放页）、`lyrics`（歌词）、`appearance`（外观）、`home`（首页与侧栏）、`storage`（下载与缓存）、`shortcuts`（快捷键与窗口）。写别的值或不写，就留在插件自己的页面。两种位置都能被设置搜索搜到。账号页是网易云专用的，插件不能放进去。
 - 文本在用户按回车或离开输入框时写入，不会每打一个字就写一次。插件如果导出了 `setSetting({key, value})`，每个值写入前会先交给它检查；它抛出错误就算拒绝，错误信息会显示给用户。
@@ -99,6 +101,37 @@ Cloudy 从「音源」放音乐。本地文件是一个音源（`local`），由
 - 换了主脚本、要运行的程序列表或匹配到的辅助程序，需要用户重新授权。
 - 重新安装本地插件会保留设置，但登录凭据清空，运行程序的授权也要重新给。
 - 辅助程序在插件的数据目录里启动。
+
+### 只有用户知道的域名
+
+`permissions.network` 里除了域名，还可以写 `{setting:key}`：指插件自己那个 `text` 设置里填的地址，比如用户自己的服务器，或者导入的脚本要访问的接口。
+
+```json
+"settings": [{ "key": "server", "label": "服务器地址" }],
+"permissions": { "network": ["{setting:server}"] },
+"requestHeaders": [{ "hosts": ["{setting:server}"], "headers": { "Cookie": "token={storage:token}" } }]
+```
+
+- 值可以是网址或域名，也可以是多个，用逗号、空格或换行分开。里面的 `*` 不算数。
+- 改了以后，下一个请求就生效。
+- 设置只有用户能写，所以插件没法给自己扩大权限。安装时，域名的位置会显示「你在“服务器地址”里填写的地址」。
+- 能用这个就不要申请 `*`。
+
+### 登录
+
+导出了 `signIn` 的插件，在「设置 › 插件」自己的页面上会有一行账号：显示 `account` 返回的人，以及「登录」或「退出登录」（后者要导出 `signOut`）。不要再为这些做设置项。登录或退出之后、打开页面时、以及插件调用 `host.emit("accountChanged")` 时（`services` 里要写 `emit`，比如登录过期），Cloudy 都会重新调用 `account`。
+
+`signIn({signal})` 最长 10 分钟，期间弹窗显示最近一次 `host.signInPrompt` 的内容：
+
+- `qr` 是文本，由 Cloudy 画成二维码。服务直接给二维码图片的，用 `qrImage`：base64 的 PNG 或 JPEG，也可以是 `data:` 网址，最大 512 KB，边长 21 到 1024 像素。
+- `text` 说明要做什么，或者进行到哪一步。
+- 有人扫了码，就传 `scanned: true`，知道是谁的话带上 `name` 和 `avatar`。再传新的 `qr` 或 `qrImage` 就重新开始。
+
+最后返回 `Account`。缺少设置时抛出 `setup` 错误并写明原因，原因会显示在弹窗里。用户关掉弹窗时 `signal` 会中止：把它传给 `fetch`，并停止轮询。
+
+`host.webSignIn({url, cookiesOf, until, userAgent})` 打开的网页一开始没有任何人登录，关闭后 Cookie 和网页数据都会清掉，所以用户每次都可以换账号。
+
+`fetch(url, {redirect: "manual"})` 会原样返回重定向，用 `headers.get("location")` 和 `headers.getSetCookie()` 读取。每一跳的域名都要在网络权限里。
 
 ## 调用
 
@@ -281,7 +314,7 @@ Cloudy 另外提供下面这些，插件要在 `services` 里写上才能用：
 | `upload`          | `host.upload.post(file, {url, method, headers})` 返回 Promise，结果是 `{status}`。先调 `info`，然后它把选中的文件上传一次并报告进度。方法默认 POST，也可以用 PUT。                                                                                |
 | `emit`            | `host.emit(topic, data)` 把一个主题和 JSON 值排进队列，按顺序送出。队列满了就丢掉新的事件。                                                                                                                                                       |
 
-插件需要的新服务是哪个 Cloudy 版本开始支持的，`minVersion` 就写那个版本。指纹服务最多接受 16 秒、8 到 192 kHz 的有限单声道采样，每个插件同时只算一段。
+插件需要的新服务是哪个 Cloudy 版本开始支持的，`minVersion` 就写那个版本。`file` 和 `action` 设置、`permissions.network` 里的 `{setting:key}`、`qrImage`、`scanned` 和插件页的账号，是 1.5.5-preview.4 之后才有的。指纹服务最多接受 16 秒、8 到 192 kHz 的有限单声道采样，每个插件同时只算一段。
 
 上传句柄在调用结束时失效。它指向一个最大 1 GiB 的普通音频文件。宿主在接受上传成功之前会核对文件和摘要。唯一允许的目标是 `nosup-hz1.127.net` 的 HTTPS 443 端口（清单的 network 列表里必须原样写出这个域名），只能传到私有云盘的音频存储桶，带 NOS 的 `offset`、`complete` 和 `version` 参数。允许的请求头只有 `x-nos-token`、`Content-MD5`（要和 `info` 一致）和 `Content-Type: audio/mpeg`。请求不跟随重定向、不带 Cookie、不走代理，JavaScript 只能看到状态码。上传有自己单独的通道。如果调用成功但没有实际传输（服务端已经有这个文件），进度直接显示完成。
 
