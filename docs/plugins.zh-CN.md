@@ -143,7 +143,7 @@ Cloudy 按名字调用插件导出的函数，传一个参数：由具名参数�
 | `postComment`                                                | `trackId`、`text`                                                                                                          | `Comment`                                                                |
 | `lyrics`                                                     | `id`                                                                                                                       | `Lyrics`                                                                 |
 | `played`                                                     | `id`                                                                                                                       |                                                                          |
-| `stream`                                                     | `id`、`quality`                                                                                                            | `Stream`                                                                 |
+| `stream`                                                     | `id`、`quality`、可选的 `avoid`（曾返回损坏文件的主机名数组）                                                              | `Stream`，可带 `md5`（整个音频文件的 MD5，32 位十六进制字符串）          |
 | `home`、`browse`                                             | 只有 `browse` 有 `page`                                                                                                    | `Browse`（mygo-music 的；插件有 `discover` 扩展时，Cloudy 用自己的页面） |
 
 Cloudy 不播放远程音源（`playback: "remote"` 和 `remote*` 导出）：这种插件能装上，但会提示不能播放。
