@@ -241,6 +241,38 @@ These are mygo-music's, with the same names and parameters.
 Cloudy doesn't play remote sources (`playback: "remote"`, the `remote*`
 exports): such a plugin installs, and says it can't play.
 
+### What a source must do, and what it may
+
+The exports above come in two layers.
+
+**Must**: `search` and `stream`. Without both, the source's songs can't be found or played. A lyrics-only plugin (kept only for matching) is the exception: it needs `search` and `lyrics`.
+
+**May**: everything else, the account (`signIn`, `account`, `signOut`), playlists, liked songs, comments and stations included. Cloudy tells what a plugin does by what it exports: what it doesn't, Cloudy shows no button or page for, without an error. So leave out a function rather than export one that only throws "unsupported".
+
+### Being the main source
+
+In the login window, the listener may make a source they are signed in to the main source. Its account is Cloudy's: the sidebar's playlists, the hearts, the home page and search start there. There is one main source at a time, NetEase's unless chosen otherwise.
+
+To be one, a plugin must export:
+
+| Export | For |
+| --- | --- |
+| `signIn`, `account` | signing in, and saying who is |
+| `playlists` | the sidebar's playlists |
+| `liked` | the hearts: Cloudy reads it page by page, up to 5000 songs |
+
+It should also export:
+
+- `signOut`: without it, the login window has no way to sign out.
+- `isLiked`, `like`: hearts in the lists, and giving them.
+- `createPlaylist`, `addToPlaylist`, `removeFromPlaylist`: 添加到歌单.
+
+With the `cloudy.library` extension, Cloudy uses its `userPlaylists` and `likedIds` first.
+
+Daily picks, personal FM, messages, listening together, the cloud drive and song recognition are there only where the plugin has their Cloudy extensions; a main source without them hides them.
+
+As the main source changes, Cloudy asks the new one's `account` and loads its playlists and hearts. The old one stays signed in, its account still in the login window. A main source turned off or removed leaves NetEase's.
+
 ### Cloudy's extensions
 
 Under one export, an object of groups of functions:
