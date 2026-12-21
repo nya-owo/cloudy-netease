@@ -255,11 +255,11 @@ In the login window, the listener may make a source they are signed in to the ma
 
 To be one, a plugin must export:
 
-| Export | For |
-| --- | --- |
-| `signIn`, `account` | signing in, and saying who is |
-| `playlists` | the sidebar's playlists |
-| `liked` | the hearts: Cloudy reads it page by page, up to 5000 songs |
+| Export              | For                                                        |
+| ------------------- | ---------------------------------------------------------- |
+| `signIn`, `account` | signing in, and saying who is                              |
+| `playlists`         | the sidebar's playlists                                    |
+| `liked`             | the hearts: Cloudy reads it page by page, up to 5000 songs |
 
 It should also export:
 
