@@ -1263,7 +1263,9 @@
     "args": {},
     "answer": [
       {
+        "id": "svip",
         "name": "黑胶SVIP",
+        "color": "#ecca90",
         "level": 4,
         "expires": 70
       }

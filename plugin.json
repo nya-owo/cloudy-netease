@@ -79,15 +79,33 @@
       },
       {
         "id": "lossless",
-        "label": "无损"
+        "label": "无损",
+        "needs": {
+          "label": "VIP",
+          "name": "黑胶 VIP",
+          "color": "#2b2622",
+          "plans": ["vip", "svip"]
+        }
       },
       {
         "id": "hires",
-        "label": "Hi-Res"
+        "label": "Hi-Res",
+        "needs": {
+          "label": "VIP",
+          "name": "黑胶 VIP",
+          "color": "#2b2622",
+          "plans": ["vip", "svip"]
+        }
       },
       {
         "id": "jymaster",
-        "label": "超清母带"
+        "label": "超清母带",
+        "needs": {
+          "label": "SVIP",
+          "name": "黑胶 SVIP",
+          "color": "#ecca90",
+          "plans": ["svip"]
+        }
       }
     ],
     "services": ["secrets", "fingerprintNCM1", "upload"],

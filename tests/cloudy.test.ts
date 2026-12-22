@@ -28,6 +28,15 @@ test("fixture inventory matches every callable in the built module", async () =>
     await readFile(new URL("../dist/plugin/plugin.json", import.meta.url), "utf8"),
   );
   assert.equal(manifest.id, "netease");
+  // Each membership a quality needs is one memberships() answers.
+  const needs = manifest.cloudy.qualities.flatMap(
+    (q: { id: string; needs?: { plans: string[] } }) => (q.needs ? [[q.id, ...q.needs.plans]] : []),
+  );
+  assert.deepEqual(needs, [
+    ["lossless", "vip", "svip"],
+    ["hires", "vip", "svip"],
+    ["jymaster", "svip"],
+  ]);
   assert.deepEqual(
     Object.keys(manifest.cloudy.extensions).sort(),
     Object.keys(plugin.cloudy).sort(),

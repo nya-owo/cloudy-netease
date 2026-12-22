@@ -85,15 +85,18 @@ const membership = {
       },
       [0, 200],
     ).catch(() => web<Vip>("/api/music-vip-membership/front/vip/info", { userId }));
-    for (const [name, p] of [
-      ["黑胶SVIP", d.redplus],
-      ["黑胶VIP", d.associator],
-      ["音乐包", d.musicPackage],
+    // The ids are what the qualities of plugin.json name in needs.plans.
+    for (const [id, name, color, p] of [
+      ["svip", "黑胶SVIP", "#ecca90", d.redplus],
+      ["vip", "黑胶VIP", "#2b2622", d.associator],
+      ["package", "音乐包", "#2b2622", d.musicPackage],
     ] as const)
       if (p && p.expireTime > (d.now || Date.now()))
         return [
           {
+            id,
             name,
+            color,
             level: p.vipLevel || (name === "音乐包" ? 0 : d.redVipLevel),
             expires: p.expireTime,
           },
