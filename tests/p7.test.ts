@@ -258,7 +258,7 @@ test("cloud uploads through the opaque host handle, retries info and publishes o
       },
     };
     const h = await harness(
-      ({ path, params, url, options, wire }) => {
+      ({ path, params, wire }) => {
         switch (path) {
           case "/api/cloud/upload/check":
             assert.equal(params.length, 5);
@@ -276,17 +276,6 @@ test("cloud uploads through the opaque host handle, retries info and publishes o
             return new Response(
               '{"code":200,"result":{"resourceId":9007199254740993,"token":"temporary","objectKey":"folder/space here/song"}}',
             );
-          case "/lbs":
-            assert.equal(url.hostname, "wanproxy.127.net");
-            assert.equal(options.credentials, "omit");
-            assert.deepEqual(params, { version: "1.0", bucketname: bucket });
-            return {
-              upload: [
-                "http://nosup-hz1.127.net",
-                "https://unlisted.example",
-                "https://nosup-hz1.127.net",
-              ],
-            };
           case "/api/upload/cloud/info/v2":
             assert.match(present(wire), /"resourceId":9007199254740993/);
             assert.equal(params.songid, songid);
@@ -321,7 +310,7 @@ test("cloud refuses a check without a usable song before any transfer", async ()
   }
 });
 
-test("cloud rejects exhausted quota and an unapproved NOS destination", async () => {
+test("cloud rejects exhausted quota", async () => {
   const upload = {
     info: async () => fileInfo,
     post: async () => {
@@ -333,22 +322,6 @@ test("cloud rejects exhausted quota and an unapproved NOS destination", async ()
     await assert.rejects(h.plugin.cloudy.cloud.upload(file), { code: "cloudFull" });
     assert.equal(h.calls.length, 1);
   }
-  const h = await harness(
-    ({ path }) => {
-      switch (path) {
-        case "/api/cloud/upload/check":
-          return { songId: "0", needUpload: true };
-        case "/api/nos/token/alloc":
-          return { result: { resourceId: 4, objectKey: "key", token: "fixture" } };
-        case "/lbs":
-          return {
-            upload: ["http://nosup-hz1.127.net", "https://nosup-hz1.127.net@unlisted.example"],
-          };
-      }
-    },
-    { signedIn: true, upload },
-  );
-  await assert.rejects(h.plugin.cloudy.cloud.upload(file), { code: "unsupported" });
 });
 
 const calls = {
@@ -420,8 +393,6 @@ test("cloud cancellation while the host is streaming prevents info and publicati
           return { songId: "0", needUpload: true };
         case "/api/nos/token/alloc":
           return { result: { resourceId: 4, objectKey: "key", token: "fixture" } };
-        case "/lbs":
-          return { upload: ["https://nosup-hz1.127.net"] };
       }
     },
     {
@@ -442,7 +413,7 @@ test("cloud cancellation while the host is streaming prevents info and publicati
   abort.abort();
   transfer.resolve({ status: 200 });
   await rejected;
-  assert.equal(h.calls.length, 3);
+  assert.equal(h.calls.length, 2);
 });
 
 test("only plain history echoes the original send body", async () => {

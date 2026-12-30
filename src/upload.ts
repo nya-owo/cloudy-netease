@@ -1,28 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Cloudy contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { eapi, request, web } from "./api.js";
+import { eapi, web } from "./api.js";
 import { type CallContext, serviceStatus, wait, withCall } from "./call.js";
 import { fail, id } from "./utils.js";
 import type { Failure } from "./utils.js";
 
 const bucket = "jd-musicrep-privatecloud-audio-public";
-const nosHost = "nosup-hz1.127.net";
+// The storage's one address Cloudy sends files to. NetEase's own clients ask
+// for the one nearest (wanproxy.127.net/lbs), which is named by http alone and
+// may be another, such as nosup-jd1; this one takes the file all the same.
+const nosOrigin = "https://nosup-hz1.127.net";
 const bitrate = "999000";
 const extensions = ["mp3", "flac", "m4a", "ogg", "wav", "ape", "aac", "wma"];
-
-function uploadOrigin(hosts?: string[]) {
-  for (const candidate of hosts ?? []) {
-    if (
-      candidate === "https://" + nosHost ||
-      candidate === "https://" + nosHost + "/" ||
-      candidate === "https://" + nosHost + ":443" ||
-      candidate === "https://" + nosHost + ":443/"
-    )
-      return "https://" + nosHost;
-  }
-  throw fail("unsupported", "NetEase did not offer an approved HTTPS upload host");
-}
 
 function nosKey(key: string) {
   // eslint-disable-next-line no-control-regex -- rejects control characters
@@ -110,15 +100,7 @@ export function upload(args: {
       // eslint-disable-next-line no-control-regex -- rejects control characters
       if (!token?.trim() || token.length > 8192 || /[\x00\r\n]/.test(token))
         throw fail("", "Invalid NetEase upload token");
-      const lbs = await request<{ upload?: string[] }>(
-        "https://wanproxy.127.net/lbs?version=1.0&bucketname=" + bucket,
-        { credentials: "omit" },
-        undefined,
-        undefined,
-        call,
-      );
-      const origin = uploadOrigin(lbs?.upload);
-      const url = `${origin}/${bucket}/${key}?offset=0&complete=true&version=1.0`;
+      const url = `${nosOrigin}/${bucket}/${key}?offset=0&complete=true&version=1.0`;
       const reply = await hostOperation(call, () =>
         service.post(file, {
           url,
