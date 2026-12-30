@@ -58,13 +58,14 @@ export async function playlistRaw(pid: string) {
   return result.playlist!;
 }
 
-export async function editablePlaylist(pid: string) {
-  requireAccount();
+export async function editablePlaylist(pid: string, saving = false) {
+  const me = requireAccount();
   const generation = session.epoch;
   const p = await playlistRaw(pid);
   if (generation !== session.epoch) throw new Error(tr("The account changed. Reload this page."));
   // Protect source-managed lists even when a caller bypasses the host's fixed controls.
-  if (p.specialType === 5)
+  // Saving someone else's changes nothing in it.
+  if (p.specialType === 5 && !(saving && p.creator && String(p.creator.userId) !== me.id))
     throw fail("unsupported", tr("Use song hearts to change your liked songs"));
   return p;
 }
@@ -272,7 +273,7 @@ async function moveAt({ id: pid, from, to }: ByID & { from: number; to: number }
 }
 
 export async function savePlaylist({ id: pid, on }: Toggle) {
-  await editablePlaylist(pid);
+  await editablePlaylist(pid, true);
   // EAPI answered every save with 405 「操作过于频繁」, even the first one of
   // a session (cloudy#601); the browser's WEAPI write is what the site uses.
   await weapi(`/api/playlist/${on ? "subscribe" : "unsubscribe"}`, { id: id(pid) }).catch((e) =>

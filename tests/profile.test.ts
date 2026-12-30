@@ -106,6 +106,24 @@ test("ordinary playlists remain editable and saveable", async () => {
   assert.equal(writes[1].params.op, "del");
 });
 
+// Someone else's liked songs are a playlist like any other to save.
+test("another listener's liked songs can be saved and removed", async () => {
+  const writes: string[] = [];
+  const h = await harness(
+    ({ path }) => {
+      if (path === "/api/v6/playlist/detail")
+        return { playlist: playlist(4, 99, { specialType: 5 }) };
+      writes.push(path);
+      return {};
+    },
+    { signedIn: true },
+  );
+  await h.plugin.savePlaylist({ id: "4", on: true });
+  await h.plugin.savePlaylist({ id: "4", on: false });
+  assert.deepEqual(writes, ["/api/playlist/subscribe", "/api/playlist/unsubscribe"]);
+  await assert.rejects(h.plugin.renamePlaylist({ id: "4", name: "New" }), { code: "unsupported" });
+});
+
 // EAPI refused every playlist save with 405 (cloudy#601): saves go through
 // the browser's WEAPI, and NetEase's own reason reaches the listener.
 test("playlist saves use WEAPI and pass on NetEase's refusal", async () => {
