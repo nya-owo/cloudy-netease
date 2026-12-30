@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Kaede Akino
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Account, HeartState, StorageSchema } from "./types.js";
+import type { Account, Cookies, HeartState, StorageSchema } from "./types.js";
 import { fail } from "./utils.js";
 
 export const session: {
@@ -11,6 +11,8 @@ export const session: {
   likedPending: Promise<string[]> | null;
   heart: HeartState | null;
   loginPending: Promise<Account> | null;
+  // The session a sign-in on its way takes the place of.
+  before: { cookies: Cookies; account: Account | null } | null;
 } = {
   epoch: 0,
   likesRevision: 0,
@@ -18,6 +20,7 @@ export const session: {
   likedPending: null,
   heart: null,
   loginPending: null,
+  before: null,
 };
 
 export const load = <K extends keyof StorageSchema>(
@@ -78,6 +81,7 @@ export function advanceSession() {
 
 export function resetSession() {
   advanceSession();
+  session.before = null;
   host.secrets?.remove("cookies");
   session.likesRevision++;
   session.likedCache = null;
@@ -93,6 +97,23 @@ export function resetSession() {
     "discoveryCovers",
   ])
     host.storage.remove(key);
+}
+
+// A sign-in begins without the session there was, but only replaces it once
+// it succeeds: offline, or closed, it leaves the listener signed in as before.
+export function setSessionAside() {
+  const cookies = load("cookies", {});
+  const before = cookies.MUSIC_U ? { cookies, account: load("account", null) } : session.before;
+  resetSession();
+  session.before = before;
+}
+
+export function restoreSession() {
+  const before = session.before;
+  session.before = null;
+  if (!before || load("cookies", {}).MUSIC_U) return;
+  save("cookies", before.cookies);
+  if (before.account) save("account", before.account);
 }
 
 export function cookieHeader(cookies = load("cookies", {})) {

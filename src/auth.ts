@@ -4,7 +4,16 @@
 import { eapi, web } from "./api.js";
 import { LEVELS, SITE, UA } from "./constants.js";
 import type { ServiceUser } from "./service-types.js";
-import { advanceSession, cookieHeader, load, resetSession, save, session } from "./session.js";
+import {
+  advanceSession,
+  cookieHeader,
+  load,
+  resetSession,
+  restoreSession,
+  save,
+  session,
+  setSessionAside,
+} from "./session.js";
 import type { Cookies } from "./types.js";
 import { fail, picture, signalOf, tr } from "./utils.js";
 
@@ -51,6 +60,7 @@ export function signIn(arg?: unknown) {
     () => {
       if (session.loginPending !== pending) return;
       advanceSession();
+      restoreSession();
       session.loginPending = null;
     },
     { once: true },
@@ -59,8 +69,17 @@ export function signIn(arg?: unknown) {
 }
 
 export async function login() {
-  resetSession();
+  setSessionAside();
   const generation = session.epoch;
+  try {
+    return await newSession(generation);
+  } catch (error) {
+    if (generation === session.epoch) restoreSession();
+    throw error;
+  }
+}
+
+async function newSession(generation: number) {
   const active = () => {
     if (generation !== session.epoch) throw new Error(tr("Sign-in cancelled"));
   };
@@ -120,6 +139,7 @@ export async function login() {
     throw new Error(
       tr("No valid session received. Try again or choose web sign-in in plugin settings."),
     );
+  session.before = null;
   host.signInPrompt({ text: tr("Welcome back, {name}", { name: me.name }) });
   return me;
 }

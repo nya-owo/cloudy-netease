@@ -601,6 +601,66 @@ test("an abandoned sign-in stops and the next one starts afresh", async () => {
   );
 });
 
+// A sign-in that comes to nothing, offline or closed, leaves the session there was.
+test("a sign-in that fails keeps the session before it", async () => {
+  let answer: "offline" | "wait" | "expired" | "confirm" = "offline";
+  const cookies: string[] = [];
+  const h = await harness(
+    ({ path, options }) => {
+      if (path.endsWith("/unikey")) {
+        cookies.push(options.headers.Cookie);
+        if (answer === "offline") throw new Error("offline");
+        return { unikey: "qr" };
+      }
+      if (path.endsWith("/client/login")) {
+        if (answer !== "confirm") return { code: answer === "wait" ? 801 : 800 };
+        return Response.json({ code: 803 }, { headers: { "set-cookie": "MUSIC_U=new; Path=/" } });
+      }
+      if (path.endsWith("/account/get")) return { profile: { userId: 8, nickname: "Other" } };
+      if (path === "/api/logout") return {};
+    },
+    { signedIn: true, fastLogin: true },
+  );
+  const kept = () => present(h.state.get("cookies")).MUSIC_U;
+  const account = h.state.get("account");
+  await assert.rejects(h.plugin.signIn(), /offline/);
+  assert.equal(kept(), "test-session");
+  assert.deepEqual(h.state.get("account"), account);
+  answer = "expired";
+  await assert.rejects(h.plugin.signIn(), /expired/);
+  assert.equal(kept(), "test-session");
+  // The one it would replace is no part of asking for a new one.
+  for (const cookie of cookies) assert.doesNotMatch(cookie, /MUSIC_U/);
+
+  answer = "wait";
+  const waiting = () => {
+    const closing = new AbortController();
+    const shown = h.prompts.length;
+    const pending = h.plugin.signIn(
+      Object.defineProperty({}, "signal", { value: closing.signal, enumerable: false }),
+    );
+    return { closing, pending, shown };
+  };
+  const closed = waiting();
+  while (h.prompts.length === closed.shown) await new Promise((resolve) => setTimeout(resolve, 1));
+  closed.closing.abort();
+  assert.equal(kept(), "test-session");
+  await assert.rejects(closed.pending, /Sign-in cancelled/);
+  assert.equal(kept(), "test-session");
+
+  // Signed out meanwhile, it stays so.
+  const left = waiting();
+  while (h.prompts.length === left.shown) await new Promise((resolve) => setTimeout(resolve, 1));
+  await h.plugin.signOut();
+  await assert.rejects(left.pending, /Sign-in cancelled/);
+  assert.equal(h.state.has("cookies"), false);
+
+  answer = "confirm";
+  h.state.set("cookies", { MUSIC_U: "test-session" });
+  assert.equal((await h.plugin.signIn()).id, "8");
+  assert.equal(kept(), "new");
+});
+
 // An edit waiting behind another is dropped once its caller leaves.
 test("a queued playlist edit whose caller left is not made", async () => {
   let release!: () => void;
