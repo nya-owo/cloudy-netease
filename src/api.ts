@@ -179,9 +179,29 @@ export async function eapi<T = object>(
   return check(result, path, allowed);
 }
 
+// IDs come as numbers, some too long for a number to hold: they are read as text.
+export function parseResponse(text: string): unknown {
+  try {
+    // Quote every long integer, then let JSON.parse do the reading. One inside a string breaks
+    // the JSON, as the quote ends the string: such a response is read token by token.
+    return JSON.parse(text.replace(/([[:,]\s*)(-?\d{16,})/g, '$1"$2"'), (key, value) =>
+      (typeof value === "number" || Array.isArray(value)) && /ids?$/i.test(key)
+        ? idText(value)
+        : value,
+    );
+  } catch {
+    return parseTokens(text);
+  }
+}
+
+function idText(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(idText);
+  return Number.isInteger(value) ? String(value) : value;
+}
+
 // Tokenize strings as a unit so digits inside escaped lyrics or embedded JSON are untouched.
 // Remember the containing key for arrays of bare IDs as well.
-export function parseResponse(text: string): unknown {
+function parseTokens(text: string): unknown {
   const keys: string[] = [];
   let key = "";
   return JSON.parse(

@@ -5,14 +5,16 @@ import { eapi } from "./api.js";
 import { toTrack } from "./models.js";
 import type { Privilege, ServiceSong } from "./service-types.js";
 import { session } from "./session.js";
-import type { ID } from "./types.js";
+import type { ID, Track } from "./types.js";
 import { id, tr } from "./utils.js";
 
 export async function details(ids: ID[], partial = false) {
   const generation = session.epoch;
-  const out = [];
-  for (let i = 0; i < ids.length; i += 400) {
-    const batch = ids.slice(i, i + 400).map(id);
+  const batches: string[][] = [];
+  for (let i = 0; i < ids.length; i += 400) batches.push(ids.slice(i, i + 400).map(id));
+  const found: Track[][] = [];
+  const load = async (i: number) => {
+    const batch = batches[i];
     const result = await eapi<{ songs?: ServiceSong[]; privileges?: Privilege[] }>(
       "/api/v3/song/detail",
       { c: "[" + batch.map((n) => '{"id":' + n + "}").join(",") + "]" },
@@ -20,15 +22,26 @@ export async function details(ids: ID[], partial = false) {
       if (!partial || session.epoch !== generation) throw e;
       return null;
     });
-    if (!result) continue;
+    if (!result) return;
     if (generation !== session.epoch) throw new Error(tr("The account changed. Reload this page."));
     const privileges = new Map((result.privileges || []).map((p) => [String(p.id), p]));
     const tracks = new Map(
       (result.songs || []).map((t) => [String(t.id), toTrack(t, privileges.get(String(t.id)))]),
     );
-    for (const n of batch) if (tracks.has(n)) out.push(tracks.get(n)!);
-  }
-  return out;
+    found[i] = batch.flatMap((n) => tracks.get(n) || []);
+  };
+  // Four batches at a time, in the order asked for. After a failure no more are begun.
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(4, batches.length) }, async () => {
+      while (next < batches.length)
+        await load(next++).catch((e) => {
+          next = batches.length;
+          throw e;
+        });
+    }),
+  );
+  return found.flat();
 }
 
 export async function hydrate(songs: ServiceSong[]) {

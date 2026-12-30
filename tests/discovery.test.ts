@@ -156,7 +156,8 @@ test("playlist retains original metadata for omitted details without changing so
 
 // An old account's long playlist must stop requesting song batches after logout.
 test("logout interrupts long playlist hydration before the next batch", async () => {
-  let release!: () => void, started!: () => void;
+  const releases: (() => void)[] = [];
+  let started!: () => void;
   const ready = new Promise<void>((resolve) => {
     started = resolve;
   });
@@ -167,13 +168,12 @@ test("logout interrupts long playlist hydration before the next batch", async ()
         return {
           playlist: {
             id: 9,
-            trackIds: Array.from({ length: 501 }, (_, i) => ({ id: i + 1 })),
+            trackIds: Array.from({ length: 2001 }, (_, i) => ({ id: i + 1 })),
           },
         };
       if (path === "/api/v3/song/detail") {
-        started();
         await new Promise<void>((resolve) => {
-          release = resolve;
+          if (releases.push(resolve) === 4) started();
         });
         return songDetails(params);
       }
@@ -184,7 +184,7 @@ test("logout interrupts long playlist hydration before the next batch", async ()
   const rejected = assert.rejects(pending, /account changed/i);
   await ready;
   await h.plugin.signOut();
-  release();
+  for (const release of releases) release();
   await rejected;
-  assert.equal(h.calls.filter((c) => c.path === "/api/v3/song/detail").length, 1);
+  assert.equal(h.calls.filter((c) => c.path === "/api/v3/song/detail").length, 4);
 });
