@@ -41,6 +41,14 @@ function nosKey(key: string) {
   return escaped.length === 1 ? escaped[0] : escaped[0] + "%2F" + escaped.slice(1).join("/");
 }
 
+// The check answers with "0", a song's ID or, for a file NetEase does not have
+// yet, a hexadecimal token: whichever it is goes back as it came.
+function checkedSong(value: unknown) {
+  if (typeof value !== "string" || !/^[0-9A-Za-z]{1,128}$/.test(value))
+    throw fail("", "Invalid NetEase upload check");
+  return value;
+}
+
 async function hostOperation<T>(call: CallContext, run: () => Promise<T>) {
   call.assertCurrent();
   try {
@@ -88,7 +96,7 @@ export function upload(args: {
     )
       throw fail("cloudFull", "NetEase cloud storage is full");
     serviceStatus(checked?.code);
-    const checkSong = checked.songId === "0" ? "0" : id(checked.songId);
+    const checkSong = checkedSong(checked.songId);
     const alloc = await eapi<{ result?: { objectKey: string; token: string; resourceId: string } }>(
       "/api/nos/token/alloc",
       { bucket, ext, filename, local: false, nos_product: 3, type: "audio", md5 },

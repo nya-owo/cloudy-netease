@@ -227,7 +227,13 @@ test("recognition omits absent starts, credentials and cookies and rejects PCM-o
 });
 
 test("cloud uploads through the opaque host handle, retries info and publishes once", async () => {
-  for (const needUpload of [true, false]) {
+  // A file NetEase does not have yet is checked in under a token, not a song's ID.
+  for (const [needUpload, checked, songid] of [
+    [true, '"75952B5B0BE1689B7CFE0123456789AB"', "75952B5B0BE1689B7CFE0123456789AB"],
+    [true, "0", "0"],
+    [false, "0", "0"],
+    [false, big, big],
+  ] as const) {
     let posts = 0,
       infos = 0,
       publications = 0;
@@ -259,7 +265,9 @@ test("cloud uploads through the opaque host handle, retries info and publishes o
             assert.equal(params.ext, "");
             assert.equal(params.version, 1);
             assert.equal(params.md5, digest);
-            return new Response('{"code":200,"songId":0,"needUpload":' + String(needUpload) + "}");
+            return new Response(
+              `{"code":200,"songId":${checked},"needUpload":${String(needUpload)}}`,
+            );
           case "/api/nos/token/alloc":
             assert.equal(params.filename, "A_B");
             assert.equal(params.ext, "flac");
@@ -281,7 +289,7 @@ test("cloud uploads through the opaque host handle, retries info and publishes o
             };
           case "/api/upload/cloud/info/v2":
             assert.match(present(wire), /"resourceId":9007199254740993/);
-            assert.equal(params.songid, "0");
+            assert.equal(params.songid, songid);
             assert.equal(params.filename, fileInfo.name);
             assert.equal(params.song, "A_B");
             assert.equal(params.artist, "Artist");
@@ -299,6 +307,17 @@ test("cloud uploads through the opaque host handle, retries info and publishes o
     assert.equal(posts, Number(needUpload));
     assert.equal(infos, 2);
     assert.equal(publications, 1);
+  }
+});
+
+test("cloud refuses a check without a usable song before any transfer", async () => {
+  for (const songId of [undefined, null, "", "a/b"]) {
+    const h = await harness(() => ({ songId, needUpload: true }), {
+      signedIn: true,
+      upload: { info: async () => fileInfo, post: async () => assert.fail("unexpected post") },
+    });
+    await assert.rejects(h.plugin.cloudy.cloud.upload(file), /Invalid NetEase upload check/);
+    assert.equal(h.calls.length, 1);
   }
 });
 
