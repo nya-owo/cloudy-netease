@@ -307,6 +307,7 @@ mean:
 | `radio`      | `fm`                          | `mode`                                                                                                                           | `Track[]`                                                                  |
 |              | `trash`                       | `id`                                                                                                                             |                                                                            |
 |              | `heartMode`                   | `song`, `start`, `playlist`                                                                                                      | `Track[]`                                                                  |
+|              | `style`                       | `style`, `language`, `limit`                                                                                                     | `Track[]`                                                                  |
 | `library`    | `userPlaylists`               | `user`                                                                                                                           | `{ made: Playlist[], saved: Playlist[] }`                                  |
 |              | `summary`                     | `id`                                                                                                                             | `Playlist` without tracks                                                  |
 |              | `moveTracks`                  | `playlist`, `ids`, `before` ("" for the end)                                                                                     | `string[]`, the new order                                                  |
@@ -370,6 +371,17 @@ people to invite to a listening room. Omitted means false.
 
 `radio.fm` takes `DEFAULT` (the usual mix), `FAMILIAR` or `EXPLORE`.
 An empty mode also selects the usual mix.
+
+`radio.style` answers a few songs (`limit`) of a style to roam, different ones
+each time. `style` is one of `sad` `relax` `happy` `lyrical` `healing` `love`
+`uplifting` `classic` `sport` `sleep` `focus` `rainy` `gaming` `travel`
+`shower` `cafe` `dance` `screen` `rnb` `rap` `electronic` `rock` `folk`
+`guofeng` `light` `classical` `jazz` `blues` `dj` `anime` `latin` `funk`
+`country` `musical` `original`; `language` is one of `chinese` `western`
+`cantonese` `japanese` `kpop` `french` `world`. Either may be empty, not both.
+Answer only songs that are of it, or none. Throw `unsupported` for a style the
+source can't tell: Cloudy then goes by the playlists its search finds, as for
+a source without the function.
 
 `messages.send` accepts `message.kind` of `text` or `sticker`. Text messages
 carry `text`. History returns the original plain message body as

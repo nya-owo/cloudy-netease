@@ -285,18 +285,31 @@ async function wiki({ id: key }: ByID) {
     features: features(facts),
   };
 }
+export interface SongTags {
+  genres: string[];
+  moods: string[];
+  languages: string[];
+}
+// songTags are the tags NetEase gives a song, on the page about it.
+export async function songTags(id: string): Promise<SongTags> {
+  const genres: string[] = [],
+    moods: string[] = [],
+    languages: string[] = [];
+  for (const b of (await page(id)).data?.blocks || [])
+    if (b.code === "SONG_PLAY_ABOUT_SONG_BASIC")
+      for (const c of b.creatives || []) {
+        const names = (c.resources || []).map((r) => title(r.uiElement)).filter(Boolean);
+        if (c.creativeType === "songTag") genres.push(...names);
+        if (c.creativeType === "songBizTag") moods.push(...names);
+        if (c.creativeType === "language")
+          languages.push(...(c.uiElement?.textLinks || []).map((t) => t.text.trim()));
+      }
+  return { genres, moods, languages };
+}
 export const songInfo = {
   wiki,
   async tags({ id }: ByID) {
-    const genres: string[] = [],
-      moods: string[] = [];
-    for (const b of (await page(id)).data?.blocks || [])
-      if (b.code === "SONG_PLAY_ABOUT_SONG_BASIC")
-        for (const c of b.creatives || []) {
-          const names = (c.resources || []).map((r) => title(r.uiElement)).filter(Boolean);
-          if (c.creativeType === "songTag") genres.push(...names);
-          if (c.creativeType === "songBizTag") moods.push(...names);
-        }
+    const { genres, moods } = await songTags(id);
     return { genres, moods };
   },
   async choruses({ ids }: { ids: string[] }) {

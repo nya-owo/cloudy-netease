@@ -244,6 +244,7 @@ Cloudy 调用 `cloudy.<组>.<函数>`，同样传一个对象。下面是版本 
 | `radio`      | `fm`                          | `mode`                                                                                                                       | `Track[]`                                             |
 |              | `trash`                       | `id`                                                                                                                         |                                                       |
 |              | `heartMode`                   | `song`、`start`、`playlist`                                                                                                  | `Track[]`                                             |
+|              | `style`                       | `style`、`language`、`limit`                                                                                                 | `Track[]`                                             |
 | `library`    | `userPlaylists`               | `user`                                                                                                                       | `{ made: Playlist[], saved: Playlist[] }`             |
 |              | `summary`                     | `id`                                                                                                                         | 不带歌曲的 `Playlist`                                 |
 |              | `moveTracks`                  | `playlist`、`ids`、`before`（"" 表示移到最后）                                                                               | `string[]`，新的顺序                                  |
@@ -305,6 +306,7 @@ Cloudy 调用 `cloudy.<组>.<函数>`，同样传一个对象。下面是版本 
 
 - 代表服务号的 `User` 要设 `system: true`，尤其是在 `messages.conversations` 里。Cloudy 推荐「一起听」邀请对象时会跳过它们。不写就是 false。
 - `radio.fm` 的 `mode` 可以是 `DEFAULT`（平常的推荐）、`FAMILIAR` 或 `EXPLORE`；空字符串也是平常的推荐。
+- `radio.style` 返回风格漫游要放的几首歌（`limit` 首），每次给不同的。`style` 是 `sad` `relax` `happy` `lyrical` `healing` `love` `uplifting` `classic` `sport` `sleep` `focus` `rainy` `gaming` `travel` `shower` `cafe` `dance` `screen` `rnb` `rap` `electronic` `rock` `folk` `guofeng` `light` `classical` `jazz` `blues` `dj` `anime` `latin` `funk` `country` `musical` `original` 之一；`language` 是 `chinese` `western` `cantonese` `japanese` `kpop` `french` `world` 之一。两个可以有一个为空。只返回确实符合的歌，没有就返回空列表。音源分辨不了的风格抛 `unsupported`，Cloudy 会改用搜到的歌单；没有这个函数的音源也一样。
 - `messages.send` 的 `message.kind` 是 `text` 或 `sticker`。文字消息带 `text`。历史记录里用 `echoText` 返回原始纯文本，用来和本地刚发出的消息对上；卡片、表情和兜底文字不要带它。表情条目可以设 `classic`，表示方形的经典表情。表情消息带 `sticker`，包括来源 ID 和分组。收到的表情消息带 `sticker`，兜底的 `text` 用 `"[表情]"`。收到的消息还可以带歌曲、专辑或歌单卡片。历史记录的游标为 0 表示从最新的消息开始。用 `authoritative` 和 `exhausted` 区分「这一段已经完整」和「还有下一页」。
 - 一起听的进度、心跳间隔和服务器时间戳都是毫秒。房间统计按歌曲数和秒数算。`link` 或 `heartbeat` 里 `song` 为空表示当前没有歌。`parse` 和 `check` 只用来预览，`accept` 才是加入房间。列表的 `mode` 是 `ORDER_LOOP`、`SINGLE_LOOP` 或 `RANDOM`；指令和上报的 `type` 是 `GOTO`、`NEXT`、`PLAY`、`PAUSE` 或 `PROGRESS`。指令的 `serverSeq` 是房间收到它的时间（房间的毫秒），房间开始时的那条指令是 0。
 

@@ -1853,6 +1853,55 @@
     ]
   },
   {
+    "call": "cloudy.radio.style",
+    "args": {
+      "style": "rock",
+      "language": "",
+      "limit": 1
+    },
+    "answer": [
+      {
+        "id": "1",
+        "name": "A",
+        "source": "netease",
+        "album": {
+          "id": "",
+          "name": ""
+        },
+        "duration": 0,
+        "thread": "R_SO_4_1",
+        "url": "https://music.163.com/song?id=1"
+      }
+    ],
+    "me": "0",
+    "responses": [
+      {
+        "path": "/api/style-tag/home/song",
+        "body": {
+          "data": {
+            "songs": [
+              {
+                "id": 1,
+                "name": "A"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "path": "/api/v3/song/detail",
+        "body": {
+          "songs": [
+            {
+              "id": 1,
+              "name": "A"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "call": "cloudy.radio.trash",
     "args": {
       "id": "1"
