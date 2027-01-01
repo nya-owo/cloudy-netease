@@ -315,8 +315,9 @@ mean:
 |              | `details`                     | `ids`                                                                                                                            | `Track[]`, in that order                                                   |
 |              | `artistSongs`, `artistAlbums` | `id`, `limit`, `offset`                                                                                                          | `Page`, `AlbumList`                                                        |
 |              | `followedArtists`             |                                                                                                                                  | `Artist[]`                                                                 |
-| `threads`    | `comments`                    | `thread`, `offset`, `limit`                                                                                                      | `CommentPage` (with `hot` on the first page)                               |
-|              | `post`                        | `thread`, `text`                                                                                                                 | `Comment`                                                                  |
+| `threads`    | `comments`                    | `thread`, `offset`, `limit`, optional `fold`                                                                                     | `CommentPage` (with `hot` on the first page)                               |
+|              | `replies` (optional)          | `thread`, `id`, `cursor` ("" for the first page), `limit`                                                                        | `CommentPage` (with `total` on the first page, and `next`)                 |
+|              | `post`                        | `thread`, `text`, optional `to`                                                                                                  | `Comment`                                                                  |
 |              | `delete`                      | `thread`, `id`                                                                                                                   |                                                                            |
 |              | `like`                        | `thread`, `id`, `on`                                                                                                             |                                                                            |
 |              | `counts`                      | `thread`                                                                                                                         | `Counts`                                                                   |
@@ -368,6 +369,17 @@ mean:
 Set `system: true` on a `User` representing a service account, especially
 in `messages.conversations`. Cloudy skips these users when suggesting
 people to invite to a listening room. Omitted means false.
+
+`threads.replies` are the replies to the comment `id`, for where Cloudy shows
+them apart from the thread (on phones). There it asks `comments` with
+`fold: true`: leave the replies out of that list, and of `hot`, and give each
+comment how many it has as `replies`. Cloudy shows a way to them only under a
+comment with `replies`, so a plugin without the function leaves that out and
+ignores `fold`, and everything is as before. A page's `next` is the `cursor` of
+the one after it. `replied` of a reply is whom it answers among the replies:
+leave it out where that is the comment itself. `like` and `delete` take a
+reply's `id` as any comment's. `post` gets `to`, the `id` of the comment or
+reply answered, only from there.
 
 `radio.fm` takes `DEFAULT` (the usual mix), `FAMILIAR` or `EXPLORE`.
 An empty mode also selects the usual mix.

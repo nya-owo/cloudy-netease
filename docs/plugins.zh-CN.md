@@ -252,8 +252,9 @@ Cloudy 调用 `cloudy.<组>.<函数>`，同样传一个对象。下面是版本 
 |              | `details`                     | `ids`                                                                                                                        | `Track[]`，按 `ids` 的顺序                            |
 |              | `artistSongs`、`artistAlbums` | `id`、`limit`、`offset`                                                                                                      | `Page`、`AlbumList`                                   |
 |              | `followedArtists`             |                                                                                                                              | `Artist[]`                                            |
-| `threads`    | `comments`                    | `thread`、`offset`、`limit`                                                                                                  | `CommentPage`（第一页带 `hot`）                       |
-|              | `post`                        | `thread`、`text`                                                                                                             | `Comment`                                             |
+| `threads`    | `comments`                    | `thread`、`offset`、`limit`、可选的 `fold`                                                                                   | `CommentPage`（第一页带 `hot`）                       |
+|              | `replies`（可选）             | `thread`、`id`、`cursor`（"" 表示第一页）、`limit`                                                                           | `CommentPage`（第一页带 `total`，另带 `next`）        |
+|              | `post`                        | `thread`、`text`、可选的 `to`                                                                                                | `Comment`                                             |
 |              | `delete`                      | `thread`、`id`                                                                                                               |                                                       |
 |              | `like`                        | `thread`、`id`、`on`                                                                                                         |                                                       |
 |              | `counts`                      | `thread`                                                                                                                     | `Counts`                                              |
@@ -305,6 +306,7 @@ Cloudy 调用 `cloudy.<组>.<函数>`，同样传一个对象。下面是版本 
 补充说明：
 
 - 代表服务号的 `User` 要设 `system: true`，尤其是在 `messages.conversations` 里。Cloudy 推荐「一起听」邀请对象时会跳过它们。不写就是 false。
+- `threads.replies` 是评论 `id` 下面的回复，用在 Cloudy 把回复单独打开的地方（手机上）。那里调用 `comments` 会带 `fold: true`：列表和 `hot` 里都不放回复，每条评论用 `replies` 写明有几条。Cloudy 只在带 `replies` 的评论下面显示入口，所以没有这个函数的插件不写 `replies`、忽略 `fold` 就行，一切照旧。一页的 `next` 是下一页的 `cursor`。回复的 `replied` 是它答的那条回复，答的是这条评论本身时不要写。`like` 和 `delete` 也收回复的 `id`。只有在那里发的 `post` 会带 `to`，是所答评论或回复的 `id`。
 - `radio.fm` 的 `mode` 可以是 `DEFAULT`（平常的推荐）、`FAMILIAR` 或 `EXPLORE`；空字符串也是平常的推荐。
 - `radio.style` 返回风格漫游要放的几首歌（`limit` 首），每次给不同的。`style` 是 `sad` `relax` `happy` `lyrical` `healing` `love` `uplifting` `classic` `sport` `sleep` `focus` `rainy` `gaming` `travel` `shower` `cafe` `dance` `screen` `rnb` `rap` `electronic` `rock` `folk` `guofeng` `light` `classical` `jazz` `blues` `dj` `anime` `latin` `funk` `country` `musical` `original` 之一；`language` 是 `chinese` `western` `cantonese` `japanese` `kpop` `french` `world` 之一。两个可以有一个为空。只返回确实符合的歌，没有就返回空列表。音源分辨不了的风格抛 `unsupported`，Cloudy 会改用搜到的歌单；没有这个函数的音源也一样。
 - `messages.send` 的 `message.kind` 是 `text` 或 `sticker`。文字消息带 `text`。历史记录里用 `echoText` 返回原始纯文本，用来和本地刚发出的消息对上；卡片、表情和兜底文字不要带它。表情条目可以设 `classic`，表示方形的经典表情。表情消息带 `sticker`，包括来源 ID 和分组。收到的表情消息带 `sticker`，兜底的 `text` 用 `"[表情]"`。收到的消息还可以带歌曲、专辑或歌单卡片。历史记录的游标为 0 表示从最新的消息开始。用 `authoritative` 和 `exhausted` 区分「这一段已经完整」和「还有下一页」。

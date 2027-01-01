@@ -221,5 +221,16 @@ export function toComment(c: ServiceComment) {
     time: c.time || 0,
     likes: c.likedCount || 0,
     liked: !!c.liked,
+    replies: c.showFloorComment?.replyCount || undefined,
   };
+}
+
+// toReply is a comment under another, which it doesn't quote.
+export function toReply(c: ServiceComment) {
+  return toComment({
+    ...c,
+    beReplied: c.beReplied?.filter(
+      (r) => String(r.beRepliedCommentId) !== String(c.parentCommentId),
+    ),
+  });
 }

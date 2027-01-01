@@ -2291,6 +2291,64 @@
     ]
   },
   {
+    "call": "cloudy.threads.replies",
+    "args": {
+      "thread": "R_SO_4_1",
+      "id": "1",
+      "cursor": "",
+      "limit": 1
+    },
+    "answer": {
+      "comments": [
+        {
+          "id": "2",
+          "text": "R",
+          "author": "N",
+          "authorId": "7"
+        }
+      ],
+      "total": 2,
+      "more": true,
+      "next": "9"
+    },
+    "me": "7",
+    "responses": [
+      {
+        "path": "/api/resource/comment/floor/get",
+        "params": {
+          "parentCommentId": "1",
+          "threadId": "R_SO_4_1",
+          "time": "-1",
+          "limit": "1"
+        },
+        "body": {
+          "data": {
+            "comments": [
+              {
+                "commentId": 2,
+                "parentCommentId": 1,
+                "content": "R",
+                "user": {
+                  "userId": 7,
+                  "nickname": "N"
+                },
+                "beReplied": [
+                  {
+                    "beRepliedCommentId": 1,
+                    "content": "C"
+                  }
+                ]
+              }
+            ],
+            "totalCount": 2,
+            "hasMore": true,
+            "time": 9
+          }
+        }
+      }
+    ]
+  },
+  {
     "call": "cloudy.threads.delete",
     "args": {
       "thread": "R_SO_4_1",

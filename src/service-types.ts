@@ -128,7 +128,9 @@ export interface ServiceComment {
   time?: number;
   likedCount?: number;
   liked?: boolean;
-  beReplied?: { user?: ServiceUser; content?: string }[];
+  parentCommentId?: ID;
+  showFloorComment?: { replyCount?: number };
+  beReplied?: { user?: ServiceUser; content?: string; beRepliedCommentId?: ID }[];
 }
 export interface ServiceLyrics {
   romalrc?: { lyric?: string };

@@ -371,6 +371,70 @@ test("lyrics fall back to LRC", async () => {
   });
 });
 
+// Phones show the replies to a comment apart from the thread: NetEase folds and
+// counts them for its phone clients alone, and pages them by time.
+test("replies are folded under their comment and paged on their own", async () => {
+  const reply = (commentId: number, to: number) => ({
+    commentId,
+    parentCommentId: 1,
+    content: "Reply",
+    user: { userId: 8, nickname: "Listener" },
+    beReplied: [{ beRepliedCommentId: to, content: "Quoted", user: { nickname: "Other" } }],
+  });
+  const h = await harness(
+    ({ path, params }) => {
+      if (path === "/api/v1/resource/comments/R_SO_4_1")
+        return {
+          comments: [
+            { commentId: 1, content: "A", showFloorComment: { replyCount: 3 } },
+            { commentId: 2, content: "B", showFloorComment: { replyCount: 0 } },
+          ],
+          total: 5,
+        };
+      if (path === "/api/resource/comment/floor/get")
+        return params.time === "-1"
+          ? { data: { comments: [reply(3, 1)], totalCount: 3, hasMore: true, time: 99 } }
+          : { data: { comments: [reply(4, 3)], totalCount: 0, hasMore: false, time: 120 } };
+      if (path === "/api/resource/comments/reply") return { comment: reply(5, 3) };
+    },
+    { signedIn: true },
+  );
+  const { threads } = h.plugin.cloudy,
+    page = { thread: "R_SO_4_1", limit: 20 };
+  await threads.comments({ ...page, offset: 0 });
+  const { comments } = await threads.comments({ ...page, offset: 0, fold: true });
+  assert.deepEqual(
+    comments.map((c) => c.replies),
+    [3, undefined],
+  );
+  const [flat, folded] = h.calls.map((c) => c.options.headers.Cookie);
+  assert.doesNotMatch(flat, /os=/);
+  assert.match(folded, /MUSIC_U=test-session.*os=android; appver=/);
+
+  const first = await threads.replies({ ...page, id: "1", cursor: "" });
+  assert.deepEqual([first.total, first.more, first.next], [3, true, "99"]);
+  assert.deepEqual(first.comments?.[0].replied, []);
+  const last = await threads.replies({ ...page, id: "1", cursor: "99" });
+  assert.deepEqual([last.total, last.more, last.next], [undefined, false, undefined]);
+  assert.deepEqual(last.comments?.[0].replied, [{ author: "Other", text: "Quoted" }]);
+
+  const posted = await threads.post({ thread: "R_SO_4_1", text: " Hi ", to: "3" });
+  assert.equal(posted.id, "5");
+  const { params } = h.calls.at(-1)!;
+  assert.deepEqual([params.threadId, params.commentId, params.content], ["R_SO_4_1", "3", "Hi"]);
+});
+
+test("a thread NetEase won't fold for the version is had flat", async () => {
+  const h = await harness(({ options }) =>
+    /os=android/.test(options.headers.Cookie)
+      ? { code: -462, message: "升级最新版本" }
+      : { comments: [{ commentId: 1, content: "A" }], total: 1 },
+  );
+  const page = { thread: "R_SO_4_1", offset: 0, limit: 20, fold: true };
+  assert.equal((await h.plugin.cloudy.threads.comments(page)).comments[0].id, "1");
+  assert.equal(h.calls.length, 2);
+});
+
 // Mixing hot comments into the paginated list used to skip later latest comments.
 test("hot comments do not alter the host comment offset", async () => {
   const h = await harness(() => ({

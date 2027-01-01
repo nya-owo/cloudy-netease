@@ -7,10 +7,11 @@ import { together } from "./together.js";
 import { upload } from "./upload.js";
 
 import { eapi, web } from "./api.js";
+import { PHONE } from "./constants.js";
 import { stream, cloudLyrics } from "./playback.js";
-import { requireAccount, resetSession, save, session } from "./session.js";
+import { cookieHeader, load, requireAccount, resetSession, save, session } from "./session.js";
 import { daily, pickedForYou } from "./discovery.js";
-import { toAlbum, toPlaylist, toTrack, toShow, toComment, basic } from "./models.js";
+import { toAlbum, toPlaylist, toTrack, toShow, toComment, toReply, basic } from "./models.js";
 import { userPlaylists, playlistEdit, writeSongs } from "./playlists.js";
 import { artistAlbums, allFollowedArtists } from "./catalog.js";
 import { show } from "./podcasts.js";
@@ -355,13 +356,23 @@ const library = {
 };
 type Thread = { thread: string };
 const threads = {
-  async comments({ thread, offset, limit }: Thread & Page) {
-    const r = await web<{
-      comments: ServiceComment[];
-      hotComments: ServiceComment[];
-      total: number;
-      more: boolean;
-    }>("/api/v1/resource/comments/" + encodeURIComponent(thread), { offset, limit });
+  async comments({ thread, offset, limit, fold }: Thread & Page & { fold?: boolean }) {
+    const get = (options = {}) =>
+      web<{
+        comments: ServiceComment[];
+        hotComments: ServiceComment[];
+        total: number;
+        more: boolean;
+      }>(
+        "/api/v1/resource/comments/" + encodeURIComponent(thread),
+        { offset, limit },
+        "GET",
+        options,
+      );
+    // Turned away as a phone, the comments are still to be had flat.
+    const r = await (fold
+      ? get({ cookie: cookieHeader({ ...load("cookies", {}), ...PHONE }) }).catch(() => get())
+      : get());
     return {
       comments: r.comments?.map(toComment),
       hot: offset ? undefined : r.hotComments?.map(toComment),
@@ -369,15 +380,32 @@ const threads = {
       total: r.total,
     };
   },
-  async post({ thread, text }: Thread & { text: string }) {
+  async replies({ thread, id, cursor, limit }: Thread & ByID & Limit & { cursor: string }) {
+    const { data } = await web<{
+      data: { comments?: ServiceComment[]; totalCount?: number; hasMore?: boolean; time?: number };
+    }>("/api/resource/comment/floor/get", {
+      threadId: thread,
+      parentCommentId: id,
+      time: cursor || -1,
+      limit,
+    });
+    return {
+      comments: data.comments?.map(toReply),
+      // The pages after the first say 0.
+      total: cursor ? undefined : data.totalCount,
+      more: !!data.hasMore,
+      next: data.hasMore ? String(data.time) : undefined,
+    };
+  },
+  async post({ thread, text, to }: Thread & { text: string; to?: string }) {
     text = text.trim();
     if (!text) throw Error("Comment cannot be empty");
-    const { comment } = await eapi<{ comment: ServiceComment }>("/api/resource/comments/add", {
-      threadId: thread,
-      content: text,
-    }).catch((e) => refused(e, true));
+    const { comment } = await eapi<{ comment: ServiceComment }>(
+      "/api/resource/comments/" + (to ? "reply" : "add"),
+      { threadId: thread, content: text, ...(to ? { commentId: to } : {}) },
+    ).catch((e) => refused(e, true));
     if (!comment) throw Error("Comment not returned");
-    return toComment(comment);
+    return to ? toReply(comment) : toComment(comment);
   },
   async delete({ thread, id }: Thread & ByID) {
     await eapi("/api/resource/comments/delete", { threadId: thread, commentId: id }).catch((e) =>
